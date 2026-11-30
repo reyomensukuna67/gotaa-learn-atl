@@ -1,182 +1,2072 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arduino Quest: Farmer Viraj's Robot Adventure</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{--sky:#d6f1ff;--grass:#4fb83d;--grass2:#2f8a2a;--soil:#6b4226;--sun:#ffc83d;--ink:#1f2a1c;--card:#fffdf4;--bad:#d9482b}
-*{box-sizing:border-box}
-body{margin:0;font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky) 0,#f3fbff 55%,#b9e59a 55%,var(--grass) 100%) fixed;min-height:100vh}
-header{padding:18px 20px 8px;max-width:1100px;margin:auto}
-h1{margin:0;font-size:clamp(24px,4vw,38px);animation:drop .8s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes drop{from{transform:translateY(-40px) rotate(-3deg);opacity:0}}
-.sun{position:fixed;top:14px;right:18px;font-size:46px;animation:spin 30s linear infinite;pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.pill{background:var(--card);border:3px solid var(--soil);border-radius:999px;padding:4px 14px;font-weight:700}
-.bar{flex:1;min-width:180px;height:22px;background:var(--card);border:3px solid var(--soil);border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--sun),var(--sun) 10px,#ffb300 10px,#ffb300 20px);transition:width 1s cubic-bezier(.2,1.2,.4,1)}
-main{max-width:1100px;margin:auto;padding:10px 20px 40px;display:grid;grid-template-columns:260px 1fr;gap:20px}
-@media(max-width:800px){main{grid-template-columns:1fr}}
-.map{display:flex;flex-direction:column;gap:8px}
-.lv{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;font-weight:700;background:var(--card);border:3px solid var(--soil);border-radius:14px;padding:8px 12px;cursor:pointer;transition:transform .15s}
-.lv:hover:not(:disabled){transform:translateX(6px)}
-.lv:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.8)}
-.lv.on{background:var(--sun)}
-.lv .ic{font-size:26px}
-.lv small{display:block;font-weight:500}
-.panel{background:var(--card);border:4px solid var(--soil);border-radius:20px;padding:20px;box-shadow:0 8px 0 var(--soil)}
-.panel h2{margin:0 0 6px;font-size:28px}
-.mission{background:#fff3c4;border-left:6px solid var(--sun);padding:10px 14px;border-radius:8px;margin:12px 0}
-textarea{width:100%;min-height:250px;font:15px/1.5 ui-monospace,Consolas,monospace;background:#1d2b1a;color:#eaffd9;border:3px solid var(--soil);border-radius:12px;padding:12px;resize:vertical;tab-size:2}
-textarea:focus-visible,button:focus-visible{outline:4px solid #1a73e8;outline-offset:2px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
-.btn{font:inherit;font-weight:700;border:3px solid var(--soil);border-radius:12px;padding:8px 16px;cursor:pointer;background:var(--card);transition:transform .1s}
-.btn:active{transform:scale(.94)}
-.go{background:var(--grass);color:#fff;text-shadow:0 1px 0 var(--grass2)}
-.res{list-style:none;padding:0;margin:0}
-.res li{padding:6px 10px;border-radius:8px;margin:4px 0;animation:pop .35s both}
-.res .ok{background:#d9f7c8}.res .no{background:#ffd9d0}
-@keyframes pop{from{transform:scale(.8);opacity:0}}
-.hint{background:#e3f2ff;border-radius:10px;padding:8px 12px;margin:6px 0}
-.badges{display:flex;gap:6px;font-size:26px}
-.badges span{animation:pop .5s both}
-.fall{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall 2.4s ease-in forwards;z-index:9}
-@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 22px;border-radius:16px;font-weight:700;z-index:10;animation:pop .5s both}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARDUINO QUEST: Farmer Viraj's Robot Adventure</title>
+  <!-- Tailwind CSS via CDN for responsive cyber-agri layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono for crisp code and UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#06110e',
+              panel: '#0b1d18',
+              card: '#102721',
+              border: '#1b3e34',
+              neon: '#10b981',
+              glow: '#34d399',
+              gold: '#fbbf24',
+              cyan: '#06b6d4',
+              danger: '#f43f5e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Cyber-Agri Animations & Scrollbars */
+    body {
+      background-color: #06110e;
+      color: #ecfdf5;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+        linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06110e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1b3e34;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    /* Glowing Neon Shadows */
+    .neon-box {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.14), inset 0 1px 0 rgba(52, 211, 153, 0.15);
+    }
+    .gold-glow {
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
+    }
+    .cyan-glow {
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.25);
+    }
+
+    /* Hardware LED Glow States */
+    .led-bulb {
+      transition: all 0.08s ease;
+    }
+    .led-on-red {
+      background: radial-gradient(circle at 35% 35%, #fecaca, #ef4444 55%, #991b1b);
+      box-shadow: 0 0 22px #ef4444, 0 0 42px rgba(239, 68, 68, 0.7);
+      border-color: #fca5a5;
+    }
+    .led-on-amber {
+      background: radial-gradient(circle at 35% 35%, #fef3c7, #f59e0b 55%, #92400e);
+      box-shadow: 0 0 22px #f59e0b, 0 0 42px rgba(245, 158, 11, 0.7);
+      border-color: #fcd34d;
+    }
+    .led-off {
+      background: radial-gradient(circle at 35% 35%, #374151, #1f2937 70%, #111827);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+      border-color: #374151;
+    }
+
+    /* Rover Wheel Spin Animation */
+    @keyframes spinWheel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .wheel-spinning {
+      animation: spinWheel 0.7s linear infinite;
+    }
+
+    /* Water Flow Animation */
+    @keyframes waterPulse {
+      0%, 100% { transform: scaleY(1); opacity: 0.9; }
+      50% { transform: scaleY(1.12); opacity: 1; }
+    }
+    .water-active {
+      animation: waterPulse 0.45s ease-in-out infinite;
+    }
+
+    /* Radar Ripple Animation */
+    @keyframes radarPing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .radar-wave {
+      animation: radarPing 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* Level Up Pop */
+    @keyframes modalPop {
+      0% { transform: scale(0.85) translateY(12px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: modalPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Code Editor Line Numbers & Tab Handling */
+    .code-editor {
+      tab-size: 2;
+      -moz-tab-size: 2;
+      caret-color: #34d399;
+    }
+  </style>
 </head>
-<body>
-<div class="sun" aria-hidden="true">☀️</div>
-<header>
-  <h1>🌾 Arduino Quest: Farmer Viraj's Robot Adventure</h1>
-  <div class="stats">
-    <span class="pill" id="lvl">Level 0</span>
-    <span class="pill" id="xp">0 XP</span>
-    <div class="bar" role="progressbar" aria-label="Quest progress"><i id="fill"></i></div>
-    <div class="badges" id="badges" aria-label="Badges"></div>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- TOP NAVIGATION & GAMIFIED HUD -->
+  <header class="sticky top-0 z-30 bg-[#071511]/90 backdrop-blur-md border-b border-emerald-900/70">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-emerald-500/25 border border-emerald-300/30">
+          🚜
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent">
+              ARDUINO QUEST
+            </h1>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              ATL IIT Edition
+            </span>
+          </div>
+          <p class="text-xs text-emerald-300/75 font-medium">Farmer Viraj's Autonomous Robot Academy</p>
+        </div>
+      </div>
+
+      <!-- Player Stats Pill Bar -->
+      <div class="flex items-center flex-wrap gap-2 sm:gap-3">
+        <!-- Rank & Level -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyber-card border border-emerald-800/80">
+          <span class="text-xs text-emerald-400 font-semibold">LEVEL</span>
+          <span id="hud-level" class="text-sm sm:text-base font-black text-white">1 / 8</span>
+        </div>
+
+        <!-- XP Counter -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/40 gold-glow">
+          <span class="text-sm">⭐</span>
+          <span id="hud-xp" class="text-sm sm:text-base font-black text-amber-300">50 XP</span>
+        </div>
+
+        <!-- Badges Button -->
+        <button onclick="openModal('badges-modal')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyber-card hover:bg-emerald-900/50 border border-emerald-700/70 transition text-xs sm:text-sm font-semibold text-emerald-200">
+          <span>🏅</span>
+          <span class="hidden md:inline">Badges</span>
+          <span id="hud-badge-count" class="px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-300 font-bold">1</span>
+        </button>
+
+        <!-- C++ Cheat Sheet Button -->
+        <button onclick="openModal('cheatsheet-modal')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-600/50 transition text-xs sm:text-sm font-semibold text-cyan-200">
+          <span>📘</span>
+          <span class="hidden sm:inline">C++ Syntax</span>
+        </button>
+
+        <!-- 3D Print & ATL Blueprint Drawer Button -->
+        <button onclick="openModal('blueprint-modal')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/50 transition text-xs sm:text-sm font-semibold text-purple-200">
+          <span>🖨️</span>
+          <span class="hidden sm:inline">ATL Lab & 3D Parts</span>
+        </button>
+
+        <!-- Save / Backup Menu -->
+        <button onclick="openModal('save-modal')" title="Export / Import Save JSON" class="p-2 rounded-xl bg-cyber-card hover:bg-emerald-900/50 border border-emerald-800/80 text-emerald-300 transition">
+          💾
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Progress Bar -->
+    <div class="w-full h-1.5 bg-emerald-950 overflow-hidden">
+      <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 transition-all duration-500" style="width: 12.5%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT SIDEBAR: QUEST MAP (3 Cols on Desktop) -->
+    <aside class="lg:col-span-3 flex flex-col gap-4">
+      <div class="bg-cyber-panel/90 border border-cyber-border rounded-2xl p-4 neon-box">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+            <span>🗺️</span> Quest World Map
+          </h2>
+          <span id="completion-fraction" class="text-xs font-mono text-emerald-300/80">1/9 Done</span>
+        </div>
+
+        <!-- Level List Container -->
+        <div id="level-map-list" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Farmer Viraj ATL Mission Card -->
+      <div class="hidden lg:block bg-gradient-to-br from-emerald-950/80 to-cyan-950/60 border border-emerald-700/50 rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-lg">🏆</span>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">IIT Selection Goal</h3>
+        </div>
+        <p class="text-xs text-emerald-100/80 leading-relaxed mb-3">
+          Every level builds one module of your <strong class="text-emerald-300">Autonomous Smart Farm Rover</strong>. Complete Level 8 to download the master <code class="text-cyan-300">.ino</code> code for your ATL lab!
+        </p>
+        <div class="flex items-center justify-between text-[11px] font-mono text-emerald-300/90 bg-black/30 px-3 py-2 rounded-xl border border-emerald-800/60">
+          <span>Target Board:</span>
+          <span class="text-cyan-300 font-bold">Arduino / ESP32</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER & RIGHT: MISSION BRIEFING, CODE EDITOR & LIVE HARDWARE SIMULATOR (9 Cols) -->
+    <section class="lg:col-span-9 flex flex-col gap-5">
+
+      <!-- MISSION BRIEFING HEADER CARD -->
+      <div class="bg-cyber-panel/95 border border-cyber-border rounded-2xl p-4 sm:p-6 neon-box relative overflow-hidden">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="flex items-center flex-wrap gap-2">
+              <span id="mission-badge-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                LEVEL 1
+              </span>
+              <span id="mission-xp-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                +80 XP Reward
+              </span>
+              <span id="mission-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                ▶️ Active Mission
+              </span>
+            </div>
+            <h2 id="mission-title" class="text-xl sm:text-2xl font-black text-white tracking-tight">
+              💡 The Scarecrow Light
+            </h2>
+            <p id="mission-story" class="text-sm text-emerald-100/85 leading-relaxed">
+              Monkeys are sneaking into the farm at night! Program a warning beacon on Pin 13 that flashes two quick blinks followed by a 2-second pause.
+            </p>
+          </div>
+
+          <!-- Hint & Reset Controls -->
+          <div class="flex items-center gap-2">
+            <button id="hint-btn" onclick="revealNextHint()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95">
+              <span>🆘</span>
+              <span>Hint (<span id="hints-left-count">3</span>/3)</span>
+            </button>
+            <button onclick="resetCurrentCode()" title="Reset to Starter Code" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs sm:text-sm font-semibold transition active:scale-95">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Mission Objectives Checklist -->
+        <div class="mt-4 pt-4 border-t border-emerald-900/70 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-black/30 rounded-xl p-3.5 border border-emerald-800/60">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
+              <span>🎯</span> Required Objectives
+            </h3>
+            <ul id="mission-objectives" class="space-y-1.5 text-xs sm:text-sm text-emerald-100/90">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+
+          <!-- Bonus Challenge Box -->
+          <div id="bonus-box" class="bg-gradient-to-br from-amber-950/35 to-emerald-950/40 rounded-xl p-3.5 border border-amber-500/35">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <span>⭐</span> Bonus XP Challenge (+30 XP)
+              </h3>
+              <span id="bonus-status-tag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Optional</span>
+            </div>
+            <p id="mission-bonus-text" class="text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+              Add a second LED on Pin 12 that turns ON during the 2000ms long pause!
+            </p>
+          </div>
+        </div>
+
+        <!-- Active Hints Display Area -->
+        <div id="hints-container" class="hidden mt-3 space-y-2">
+          <!-- Hints injected here when clicked -->
+        </div>
+      </div>
+
+      <!-- SPLIT WORKBENCH: CODE EDITOR (LEFT) + VIRTUAL HARDWARE LAB (RIGHT) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+        <!-- ARDUINO C++ CODE EDITOR (7 Cols) -->
+        <div class="xl:col-span-7 bg-[#071310] border border-emerald-800/80 rounded-2xl flex flex-col overflow-hidden neon-box">
+          <!-- Editor Top Bar -->
+          <div class="px-4 py-2.5 bg-[#0b1f1a] border-b border-emerald-800/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+              <span id="editor-filename" class="ml-2 text-xs font-mono font-bold text-emerald-300">scarecrow_light.ino</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="copyEditorCode()" class="px-2.5 py-1 rounded-lg bg-emerald-900/50 hover:bg-emerald-800/70 text-emerald-200 text-xs font-semibold border border-emerald-700/50 transition">
+                📋 Copy
+              </button>
+              <button id="download-ino-btn" onclick="downloadInoFile()" class="px-2.5 py-1 rounded-lg bg-cyan-900/50 hover:bg-cyan-800/70 text-cyan-200 text-xs font-semibold border border-cyan-700/50 transition">
+                ⬇️ .ino
+              </button>
+            </div>
+          </div>
+
+          <!-- Code Textarea Wrapper -->
+          <div class="relative flex-1 min-h-[310px] sm:min-h-[350px] flex">
+            <!-- Line Numbers Gutter -->
+            <div id="line-numbers" class="select-none py-4 px-3 text-right font-mono text-xs sm:text-sm leading-6 text-emerald-700 bg-[#050e0c] border-r border-emerald-900/50">
+              1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10
+            </div>
+            <!-- Editable Code Area -->
+            <textarea
+              id="code-textarea"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              class="code-editor flex-1 w-full p-4 bg-transparent text-emerald-100 font-mono text-xs sm:text-sm leading-6 focus:outline-none resize-none"
+              placeholder="// Write your Arduino / ESP32 C++ code here..."
+            ></textarea>
+          </div>
+
+          <!-- Compiler / Validator Feedback Console -->
+          <div id="validator-console" class="px-4 py-3 bg-[#050e0c] border-t border-emerald-900/80 text-xs font-mono">
+            <div class="flex items-center justify-between text-emerald-400/80 mb-1">
+              <span>🖥️ ARDUINO COMPILER & MISSION CHECKER</span>
+              <span id="compiler-status-badge" class="text-emerald-300">READY</span>
+            </div>
+            <div id="compiler-output" class="text-emerald-200/90 leading-relaxed">
+              Write or complete the code above, then click <strong class="text-emerald-300">"Verify & Run on Hardware"</strong> to test your robot!
+            </div>
+          </div>
+
+          <!-- Action Buttons Footer -->
+          <div class="p-3 sm:p-4 bg-[#0b1f1a] border-t border-emerald-800/80 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="runAndValidateLevel()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-emerald-500/25 transition transform active:scale-95 flex items-center justify-center gap-2">
+              <span>⚡</span>
+              <span>Verify & Run on Hardware</span>
+            </button>
+
+            <button id="next-level-btn" onclick="goToNextLevel()" class="hidden px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-amber-500/30 transition transform active:scale-95 flex items-center justify-center gap-2">
+              <span>Next Level</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIRTUAL HARDWARE SIMULATOR PANEL (5 Cols) -->
+        <div class="xl:col-span-5 bg-cyber-panel/95 border border-cyber-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between neon-box">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                <span>🔌</span> Live Circuit & Farm Simulator
+              </h3>
+              <span id="sim-power-indicator" class="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                BOARD POWERED
+              </span>
+            </div>
+
+            <!-- Interactive Hardware Canvas / Stage -->
+            <div id="hardware-stage" class="bg-[#050e0c] border border-emerald-900/80 rounded-2xl p-4 min-h-[240px] flex flex-col items-center justify-center relative overflow-hidden">
+              <!-- Dynamically rendered interactive hardware per level -->
+            </div>
+
+            <!-- Interactive Sensor Sliders / Controls (Shown when relevant for Levels 2-8) -->
+            <div id="hardware-controls" class="mt-3 space-y-2.5">
+              <!-- Dynamically injected interactive controls -->
+            </div>
+          </div>
+
+          <!-- Serial Monitor Output Box -->
+          <div class="mt-4 bg-black/50 border border-emerald-900/70 rounded-xl p-3">
+            <div class="flex items-center justify-between text-[11px] font-mono text-cyan-400 mb-1">
+              <span>📟 SERIAL MONITOR (9600 baud)</span>
+              <button onclick="clearSerialMonitor()" class="text-emerald-400/70 hover:text-emerald-300">Clear</button>
+            </div>
+            <div id="serial-monitor-log" class="h-20 overflow-y-auto font-mono text-xs text-emerald-300/90 space-y-0.5 leading-snug">
+              <div class="text-emerald-500/70">// Waiting for Serial.println() output...</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- LEVEL UP CELEBRATION MODAL -->
+  <div id="levelup-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cyber-panel border-2 border-amber-400/70 rounded-3xl max-w-md w-full p-6 text-center gold-glow animate-pop">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl shadow-xl">
+        🏆
+      </div>
+      <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mb-1">Mission Accomplished!</div>
+      <h2 id="levelup-title" class="text-2xl font-black text-white mb-2">Level 1 Unlocked!</h2>
+      <p id="levelup-desc" class="text-sm text-emerald-100/85 mb-4">
+        Awesome job, Farmer Viraj! Your code passed all hardware checks.
+      </p>
+      <div class="bg-black/40 border border-emerald-800/80 rounded-2xl p-3.5 mb-5 flex items-center justify-around">
+        <div>
+          <div class="text-[11px] uppercase text-emerald-400 font-bold">XP Earned</div>
+          <div id="levelup-xp" class="text-lg font-black text-amber-300">+80 XP</div>
+        </div>
+        <div class="h-8 w-px bg-emerald-800"></div>
+        <div>
+          <div class="text-[11px] uppercase text-emerald-400 font-bold">Badge Unlocked</div>
+          <div id="levelup-badge" class="text-sm font-black text-cyan-300">💡 Scarecrow Guard</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="closeModal('levelup-modal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-200 font-bold text-sm transition">
+          Stay & Experiment
+        </button>
+        <button onclick="closeModal('levelup-modal'); goToNextLevel();" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-sm transition">
+          Next Level ➔
+        </button>
+      </div>
+    </div>
   </div>
-</header>
-<main>
-  <nav class="map" id="map" aria-label="Levels"></nav>
-  <section class="panel" id="panel"></section>
-</main>
-<script>
-const cl=c=>c.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,'').replace(/\s+/g,'');
-const t=r=>c=>r.test(cl(c));
-const n=(r,k)=>c=>(cl(c).match(r)||[]).length>=k;
-const L=[
-{i:'🌱',t:'Training Field',b:'🥉',bn:'Seed Planter',xp:50,
- story:'Every Arduino program has two parts. One runs once, the other runs forever.',
- mission:'Fill in the 3 blanks so the LED on pin 13 blinks. Remember: capital letters matter!',
- code:'void ______() {\n  pinMode(13, OUTPUT);\n}\n\nvoid ______() {\n  digitalWrite(13, ____);\n  delay(1000);\n  digitalWrite(13, LOW);\n  delay(1000);\n}',
- tests:[['Has setup()',t(/voidsetup\(\)\{/)],['Has loop()',t(/voidloop\(\)\{/)],['LED turns ON with HIGH (capitals!)',t(/digitalWrite\(13,HIGH\)/)],['No blanks left',c=>!/__/.test(c)]],
- hints:['One part runs ONCE: setup. The other repeats: loop.','The line under it uses LOW to turn the LED off.','The opposite of LOW is HIGH, in capital letters.']},
-{i:'💡',t:'Scarecrow Light',b:'🥈',bn:'Sprout Keeper',xp:80,
- story:'Monkeys are stealing crops at night! Your farm needs a warning light with a special pattern.',
- mission:'On pin 13, blink quickly twice (ON 200 ms, OFF 200 ms each), then stay OFF for 2000 ms. Repeat forever.',
- code:'void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  // quick blink #1\n\n  // quick blink #2\n\n  // long pause\n}',
- tests:[['pin 13 is an OUTPUT',t(/pinMode\(13,OUTPUT\)/)],['Turns LED ON at least twice',n(/digitalWrite\(13,HIGH\)/g,2)],['Uses delay(200) four times',n(/delay\(200\)/g,4)],['Has a 2000 ms pause',t(/delay\(2000\)/)]],
- hints:['One quick blink = HIGH, delay(200), LOW, delay(200).','Copy that blink twice inside loop().','After both blinks add delay(2000) with the LED OFF.']},
-{i:'🔘',t:'The Farm Gate',b:'🥈',bn:'Gate Keeper',xp:100,
- story:'A button on the gate should switch on a light. Your code must make a decision.',
- mission:'Button on pin 2 (use INPUT_PULLUP, so pressed = LOW). When pressed, LED on pin 13 is ON. Otherwise it is OFF. Use if and else.',
- code:'void setup() {\n  // set up pin 2 and pin 13\n}\n\nvoid loop() {\n  // read the button, then decide\n}',
- tests:[['Button pin uses INPUT_PULLUP',t(/pinMode\(2,INPUT_PULLUP\)/)],['Reads the button with digitalRead(2)',t(/digitalRead\(2\)/)],['Uses if',t(/if\(/)],['Uses else',t(/else/)],['Controls LED on pin 13',t(/digitalWrite\(13,/)]],
- hints:['pinMode(2, INPUT_PULLUP); and pinMode(13, OUTPUT); go in setup.','if (digitalRead(2) == LOW) means the button is pressed.','Inside if turn the LED HIGH. Inside else turn it LOW.']},
-{i:'💧',t:'The Thirsty Soil',b:'🥇',bn:'Soil Detective',xp:120,
- story:'Your soil moisture sensor talks in numbers from 0 to 1023. Time to listen to it.',
- mission:'Sensor is on A0. Read it into a variable, and print the value to the Serial Monitor every second.',
- code:'void setup() {\n  // start Serial at 9600\n}\n\nvoid loop() {\n  // read A0 into a variable and print it\n}',
- tests:[['Starts Serial at 9600',t(/Serial\.begin\(9600\)/)],['Reads A0 into a variable',t(/=analogRead\(A0\)/)],['Prints with Serial.println',t(/Serial\.println\(/)],['Waits with delay(1000)',t(/delay\(1000\)/)]],
- hints:['Serial.begin(9600); goes in setup.','int moisture = analogRead(A0);','Serial.println(moisture); then delay(1000);']},
-{i:'🚰',t:'The Auto Sprinkler',b:'🥇',bn:'Water Wizard',xp:150,
- story:'Dry soil needs water. Now the sensor controls a pump through a relay on pin 7.',
- mission:'If moisture is above 600 (dry), turn the pump ON. Otherwise turn it OFF.',
- code:'void setup() {\n  Serial.begin(9600);\n  // pump pin\n}\n\nvoid loop() {\n  // read, decide, switch the pump\n}',
- tests:[['Pin 7 is an OUTPUT',t(/pinMode\(7,OUTPUT\)/)],['Reads the sensor',t(/analogRead\(A0\)/)],['Compares with a number',t(/if\(\w+[<>]=?\d+\)/)],['Pump ON and OFF',c=>/digitalWrite\(7,HIGH\)/.test(cl(c))&&/digitalWrite\(7,LOW\)/.test(cl(c))]],
- hints:['pinMode(7, OUTPUT); in setup.','if (moisture > 600) { ... } else { ... }','HIGH inside the if, LOW inside the else, both on pin 7.']},
-{i:'🐒',t:'The Monkey Alarm',b:'🏅',bn:'Field Guardian',xp:180,
- story:'An ultrasonic sensor measures distance with sound. Catch the monkey before it grabs the crops!',
- mission:'Send a pulse from TRIG, measure with pulseIn on ECHO, convert to centimeters (duration * 0.034 / 2). If distance < 30, sound the buzzer.',
- code:'const int TRIG = 9;\nconst int ECHO = 10;\nconst int BUZZER = 8;\n\nvoid setup() {\n  // pinMode for all three\n}\n\nvoid loop() {\n  // pulse, measure, calculate, decide\n}',
- tests:[['Uses pulseIn(',t(/pulseIn\(/)],['Converts to distance (0.034)',t(/0\.034/)],['Has a distance variable and an if',t(/if\(distance[<>]/)],['Sounds the buzzer',t(/tone\(|digitalWrite\(BUZZER,HIGH\)/)]],
- hints:['digitalWrite(TRIG, LOW); delayMicroseconds(2); then HIGH for 10 microseconds, then LOW.','long duration = pulseIn(ECHO, HIGH);','float distance = duration * 0.034 / 2; then if (distance < 30) { ... }']},
-{i:'⚙️',t:'The Robot Wheels',b:'🏅',bn:'Wheel Master',xp:220,
- story:'Motors need more power than a pin can give, so a motor driver (like L298N) helps.',
- mission:'Write functions forward(), stopMotors() and use analogWrite for speed. Go forward 2 seconds, stop 1 second, repeat.',
- code:'const int IN1 = 5;\nconst int IN2 = 6;\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n}\n\n// write forward() and stopMotors() here\n\nvoid loop() {\n  // forward 2s, stop 1s\n}',
- tests:[['Has forward()',t(/voidforward\(\)/)],['Has stopMotors()',t(/voidstopMotors\(\)/)],['Uses analogWrite for speed',t(/analogWrite\(/)],['Calls both inside loop',c=>/voidloop\(\)\{[\s\S]*forward\(\);[\s\S]*stopMotors\(\);/.test(cl(c))]],
- hints:['void forward() { analogWrite(IN1, 200); digitalWrite(IN2, LOW); }','void stopMotors() { digitalWrite(IN1, LOW); digitalWrite(IN2, LOW); }','In loop: forward(); delay(2000); stopMotors(); delay(1000);']},
-{i:'📶',t:'The Phone Link',b:'🏆',bn:'Wi-Fi Farmer',xp:260,
- story:'The ESP32 has Wi-Fi built in. Connect it so your farm can talk to your phone.',
- mission:'Include the WiFi library, connect to a network, wait until connected, then print the IP address.',
- code:'// ESP32 code\n\nconst char* ssid = "YourWiFi";\nconst char* pass = "YourPassword";\n\nvoid setup() {\n  Serial.begin(115200);\n  // connect here\n}\n\nvoid loop() {\n}',
- tests:[['Includes WiFi.h',t(/#include<WiFi\.h>/)],['Calls WiFi.begin(',t(/WiFi\.begin\(/)],['Waits with WiFi.status()',t(/WiFi\.status\(\)/)],['Prints WiFi.localIP()',t(/WiFi\.localIP\(\)/)]],
- hints:['The very first line should be #include <WiFi.h>','WiFi.begin(ssid, pass);','while (WiFi.status() != WL_CONNECTED) { delay(500); } then Serial.println(WiFi.localIP());']},
-{i:'👑',t:'BOSS: Your Farm Robot',b:'👑',bn:'Master Farmer',xp:400,
- story:'Time to combine everything into your own farming robot. Make it your own!',
- mission:'Write a program that reads a sensor, makes a decision with if/else, controls an output, prints to Serial, and uses at least 2 of your own functions.',
- code:'// My farming robot\n// Idea:\n\nvoid setup() {\n}\n\nvoid loop() {\n}',
- tests:[['Reads a sensor (analogRead)',t(/analogRead\(/)],['Makes a decision (if)',t(/if\(/)],['Controls an output (digitalWrite)',t(/digitalWrite\(/)],['Prints to Serial',t(/Serial\.print/)],['Has 2 or more own functions',c=>((cl(c).match(/void(?!setup|loop)\w+\(\)\{/g))||[]).length>=2]],
- hints:['Pick one real farm problem and write it as a comment at the top.','Break the job into functions like checkSoil() and waterPlants().','Call your functions from loop() and print what is happening.']}
-];
-let S;try{S=JSON.parse(localStorage.getItem('aq'))}catch(e){}
-S=S||{};S.done=S.done||{};S.code=S.code||{};S.hints=S.hints||{};
-const save=()=>{try{localStorage.setItem('aq',JSON.stringify(S))}catch(e){}};
-const $=id=>document.getElementById(id);
-let cur=0;while(cur<L.length-1&&S.done[cur])cur++;
-const open=i=>i==0||S.done[i-1];
-function top(){
-  const d=L.filter((_,i)=>S.done[i]);
-  $('lvl').textContent='Level '+d.length;
-  $('xp').textContent=d.reduce((a,l)=>a+l.xp,0)+' XP';
-  $('fill').style.width=(d.length/L.length*100)+'%';
-  $('badges').innerHTML=d.map(l=>'<span title="'+l.bn+'">'+l.b+'</span>').join('');
+
+  <!-- BADGES TROPHY CASE MODAL -->
+  <div id="badges-modal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cyber-panel border border-emerald-700/80 rounded-3xl max-w-2xl w-full p-6 neon-box animate-pop max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-black text-white flex items-center gap-2">
+          <span>🏅</span> Viraj's ATL Trophy Case
+        </h2>
+        <button onclick="closeModal('badges-modal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- C++ SYNTAX CHEAT SHEET MODAL -->
+  <div id="cheatsheet-modal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cyber-panel border border-cyan-700/80 rounded-3xl max-w-3xl w-full p-6 cyan-glow animate-pop max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-black text-cyan-300 flex items-center gap-2">
+          <span>📘</span> Arduino & ESP32 C++ Quick Reference
+        </h2>
+        <button onclick="closeModal('cheatsheet-modal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="bg-black/40 p-4 rounded-2xl border border-emerald-800/70">
+          <h3 class="font-bold text-emerald-300 mb-1">1. Core Structure</h3>
+          <pre class="font-mono text-xs text-emerald-100 bg-black/50 p-2.5 rounded-xl overflow-x-auto">void setup() {
+  // Runs ONCE at power-on
 }
-function map(){
-  $('map').innerHTML='';
-  L.forEach((l,i)=>{
-    const b=document.createElement('button');
-    b.className='lv'+(i==cur?' on':'');
-    b.disabled=!open(i);
-    b.innerHTML='<span class="ic">'+(open(i)?(S.done[i]?'✅':l.i):'🔒')+'</span><span>Level '+i+'<small>'+l.t+'</small></span>';
-    b.onclick=()=>{cur=i;draw()};
-    $('map').appendChild(b);
-  });
+void loop() {
+  // Repeats FOREVER
+}</pre>
+        </div>
+        <div class="bg-black/40 p-4 rounded-2xl border border-emerald-800/70">
+          <h3 class="font-bold text-emerald-300 mb-1">2. Digital Pins (ON / OFF)</h3>
+          <pre class="font-mono text-xs text-emerald-100 bg-black/50 p-2.5 rounded-xl overflow-x-auto">pinMode(13, OUTPUT);
+digitalWrite(13, HIGH); // ON
+digitalWrite(13, LOW);  // OFF
+int btn = digitalRead(2);</pre>
+        </div>
+        <div class="bg-black/40 p-4 rounded-2xl border border-emerald-800/70">
+          <h3 class="font-bold text-emerald-300 mb-1">3. Analog Sensors & PWM</h3>
+          <pre class="font-mono text-xs text-emerald-100 bg-black/50 p-2.5 rounded-xl overflow-x-auto">int soil = analogRead(A0); // 0-1023
+analogWrite(9, 200);       // Speed 0-255
+delay(1000);               // 1 sec wait</pre>
+        </div>
+        <div class="bg-black/40 p-4 rounded-2xl border border-emerald-800/70">
+          <h3 class="font-bold text-emerald-300 mb-1">4. Decisions (if / else)</h3>
+          <pre class="font-mono text-xs text-emerald-100 bg-black/50 p-2.5 rounded-xl overflow-x-auto">if (soil &lt; 400) {
+  digitalWrite(7, HIGH); // Pump ON
+} else {
+  digitalWrite(7, LOW);  // Pump OFF
+}</pre>
+        </div>
+      </div>
+      <div class="mt-4 p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200">
+        ⚠️ <strong>Golden Rule:</strong> Arduino C++ is <strong>CASE-SENSITIVE</strong> (<code class="text-white">HIGH</code>, <code class="text-white">LOW</code>, <code class="text-white">OUTPUT</code> must be UPPERCASE) and every command ends with a semicolon <code class="text-white">;</code>!
+      </div>
+    </div>
+  </div>
+
+  <!-- ATL LAB HARDWARE & 3D PRINTING BLUEPRINT MODAL -->
+  <div id="blueprint-modal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cyber-panel border border-purple-600/80 rounded-3xl max-w-3xl w-full p-6 animate-pop max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-black text-purple-300 flex items-center gap-2">
+          <span>🖨️</span> Viraj's ATL Lab Parts & 3D Printing Guide
+        </h2>
+        <button onclick="closeModal('blueprint-modal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-emerald-100/85 mb-4">
+        Ask your ATL teacher for these components, and use your school's <strong>3D Printer</strong> to fabricate custom rugged farm mounts that will impress IIT judges!
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="bg-black/40 p-4 rounded-2xl border border-emerald-800/70">
+          <h3 class="font-extrabold text-emerald-300 mb-2">🔌 Electronics Checklist</h3>
+          <ul class="space-y-1.5 text-emerald-100/90">
+            <li>• <strong>Brain:</strong> ESP32 DevKit V1 (or Arduino Uno + ESP8266)</li>
+            <li>• <strong>Soil Sensor:</strong> Capacitive Soil Moisture Sensor v1.2</li>
+            <li>• <strong>Pump System:</strong> 5V Mini Submersible Water Pump + 1-Channel Relay</li>
+            <li>• <strong>Animal Deterrent:</strong> HC-SR04 Ultrasonic Sensor + Active Buzzer</li>
+            <li>• <strong>Rover Drive:</strong> L298N Motor Driver + 4x BO Gear Motors & Wheels</li>
+            <li>• <strong>Power:</strong> 2x 18650 Li-ion Batteries + 6V Mini Solar Panel</li>
+          </ul>
+        </div>
+        <div class="bg-black/40 p-4 rounded-2xl border border-purple-700/70">
+          <h3 class="font-extrabold text-purple-300 mb-2">🖨️ Custom 3D-Printed Parts (PLA/PETG)</h3>
+          <ul class="space-y-1.5 text-purple-100/90">
+            <li>• <strong>Waterproof Electronics Box:</strong> Snap-fit enclosure with rubber gasket groove for ESP32 & relay.</li>
+            <li>• <strong>Soil Probe Spike Handle:</strong> Ergonomic 3D-printed stake protecting the sensor's top electronics from mud.</li>
+            <li>• <strong>Ultrasonic "Scarecrow Eyes" Mount:</strong> Front bumper bracket angled 15° upward for monkey/animal detection.</li>
+            <li>• <strong>High-Grip Off-Road Rover Wheels:</strong> Custom paddle-tread wheels designed in Tinkercad for soft farm soil!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE / GITHUB BACKUP MODAL -->
+  <div id="save-modal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cyber-panel border border-emerald-700/80 rounded-3xl max-w-lg w-full p-6 neon-box animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-white flex items-center gap-2">
+          <span>💾</span> Save & GitHub Progress Sync
+        </h2>
+        <button onclick="closeModal('save-modal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-emerald-100/80 mb-4 leading-relaxed">
+        Your XP, badges, and code are automatically saved in your browser's <code class="text-emerald-300">localStorage</code>. Use Export/Import JSON to move your progress between home and your ATL lab PC!
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <button onclick="exportProgressJSON()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm transition">
+          📤 Export Progress (.json)
+        </button>
+        <label class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-xs sm:text-sm text-center cursor-pointer transition">
+          📥 Import Progress (.json)
+          <input type="file" accept=".json" onchange="importProgressJSON(event)" class="hidden" />
+        </label>
+      </div>
+      <div class="pt-3 border-t border-emerald-900/70 flex items-center justify-between">
+        <span class="text-xs text-rose-300/80">Want to replay from Level 0?</span>
+        <button onclick="confirmResetAllProgress()" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-600/50 text-rose-200 text-xs font-bold transition">
+          Reset All Progress
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-emerald-950 border border-emerald-400 text-emerald-100 px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM & LEVEL DEFINITIONS (LEVEL 0 TO LEVEL 8 BOSS)
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: 0,
+        shortName: "Training Field",
+        icon: "🌱",
+        title: "🌱 Level 0: The Training Field (Warm-Up)",
+        filename: "level0_blink.ino",
+        xp: 50,
+        badge: "🥉 Seed Planter",
+        badgeDesc: "Mastered setup(), loop(), and basic LED output.",
+        story: "Welcome back, Farmer Viraj! You already conquered this in our chat—your Seed Planter badge is unlocked! You can test the blink speed here anytime or jump straight into Level 1.",
+        objectives: [
+          "Configure pin 13 as an OUTPUT inside setup()",
+          "Turn LED ON with digitalWrite(13, HIGH) and OFF with LOW",
+          "Use delay(1000) to blink once every second"
+        ],
+        bonusText: "Try changing delay(1000) to delay(250) and click Run to watch the LED blink 4x faster!",
+        starterCode: `void setup() {
+  pinMode(13, OUTPUT);
 }
-function draw(){
-  const l=L[cur],used=S.hints[cur]||0;
-  top();map();
-  $('panel').innerHTML='<h2>'+l.i+' Level '+cur+': '+l.t+'</h2><p>'+l.story+'</p><div class="mission"><b>🎯 Your mission:</b> '+l.mission+'</div>'
-  +'<textarea id="ed" spellcheck="false" aria-label="Your code"></textarea>'
-  +'<div class="row"><button class="btn go" id="chk">✅ Check my code</button><button class="btn" id="hnt">💡 Hint ('+(3-used)+' left)</button><button class="btn" id="rst">↺ Start over</button></div>'
-  +'<div id="hints"></div><ul class="res" id="res"></ul><div id="nxt"></div>';
-  const ed=$('ed');ed.value=S.code[cur]!=null?S.code[cur]:l.code;
-  ed.oninput=()=>{S.code[cur]=ed.value;save()};
-  ed.onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('  ',s,ed.selectionEnd,'end')}};
-  $('hnt').onclick=hint;$('chk').onclick=check;
-  $('rst').onclick=()=>{if(confirm('Reset this level\'s code?')){delete S.code[cur];save();draw()}};
-  showHints();if(S.done[cur])next();
+
+void loop() {
+  digitalWrite(13, HIGH);   // Turn LED ON
+  delay(1000);              // Wait 1 second
+  digitalWrite(13, LOW);    // Turn LED OFF
+  delay(1000);              // Wait 1 second
+}`,
+        hints: [
+          "setup() runs once when the Arduino powers on. loop() repeats forever.",
+          "Remember: HIGH turns the pin ON (5V), LOW turns it OFF (0V).",
+          "Click 'Verify & Run on Hardware' to see the virtual Pin 13 LED blink in real time!"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const hasSetup = /void\s+setup\s*\(\s*\)/.test(clean);
+          const hasLoop = /void\s+loop\s*\(\s*\)/.test(clean);
+          const hasPin13 = /pinMode\s*\(\s*13\s*,\s*OUTPUT\s*\)/.test(clean);
+          const hasHigh = /digitalWrite\s*\(\s*13\s*,\s*HIGH\s*\)/.test(clean);
+          const hasLow = /digitalWrite\s*\(\s*13\s*,\s*LOW\s*\)/.test(clean);
+          const delays = [...clean.matchAll(/delay\s*\(\s*(\d+)\s*\)/g)].map(m => parseInt(m[1], 10));
+
+          if (!hasSetup || !hasLoop) return { ok: false, msg: "Missing void setup() or void loop() function!" };
+          if (!hasPin13) return { ok: false, msg: "Make sure pinMode(13, OUTPUT); is inside setup()." };
+          if (!hasHigh || !hasLow) return { ok: false, msg: "Use digitalWrite(13, HIGH); and digitalWrite(13, LOW); inside loop()." };
+          if (delays.length < 2) return { ok: false, msg: "Add two delay(...) calls so you can see both the ON and OFF states!" };
+
+          const bonus = delays.some(d => d <= 400);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus ? "⚡ Turbo blink verified! Pin 13 LED is flashing fast!" : "✅ Classic 1-second blink verified! Pin 13 LED is live.",
+            simData: { delays }
+          };
+        }
+      },
+      {
+        id: 1,
+        shortName: "Scarecrow Light",
+        icon: "💡",
+        title: "💡 Level 1: The Scarecrow Light",
+        filename: "level1_scarecrow.ino",
+        xp: 80,
+        badge: "💡 Scarecrow Guard",
+        badgeDesc: "Created custom warning blink patterns using timing delays.",
+        story: "Monkeys are sneaking onto your farm at night! 🐒 Program Pin 13 to flash a double-pulse warning beacon: quick blink → quick blink → 2-second dark pause → repeat!",
+        objectives: [
+          "Quick blink #1: HIGH → delay(200) → LOW → delay(200)",
+          "Quick blink #2: HIGH → delay(200) → LOW → delay(200)",
+          "Long pause: keep LED OFF for delay(2000)"
+        ],
+        bonusText: "Add pinMode(12, OUTPUT); in setup() and turn Pin 12 HIGH during the 2000ms long pause (and LOW before blinking again)!",
+        starterCode: `void setup() {
+  pinMode(13, OUTPUT);
+  // Bonus: add pinMode(12, OUTPUT); here!
 }
-function showHints(){$('hints').innerHTML=L[cur].hints.slice(0,S.hints[cur]||0).map((h,i)=>'<div class="hint">💡 Hint '+(i+1)+': '+h+'</div>').join('')}
-function hint(){const u=S.hints[cur]||0;if(u>=3){return}S.hints[cur]=u+1;save();$('hnt').textContent='💡 Hint ('+(2-u)+' left)';showHints()}
-function check(){
-  const l=L[cur],c=$('ed').value;let all=true;
-  $('res').innerHTML=l.tests.map(([m,f])=>{const ok=f(c);all=all&&ok;return '<li class="'+(ok?'ok':'no')+'">'+(ok?'✅ ':'❌ ')+m+'</li>'}).join('');
-  if(all){const first=!S.done[cur];S.done[cur]=true;save();top();map();next();if(first){boom();toast(l.b+' Badge unlocked: '+l.bn+' (+'+l.xp+' XP)')}}
+
+void loop() {
+  // 1. Quick blink #1 (ON 200ms, OFF 200ms)
+  digitalWrite(13, HIGH);
+  delay(200);
+  digitalWrite(13, LOW);
+  delay(200);
+
+  // 2. Quick blink #2 (write your code below!)
+  
+
+  // 3. Long pause (2000ms)
+  
+}`,
+        hints: [
+          "Copy the 4 lines from Quick Blink #1 to create Quick Blink #2 right underneath it.",
+          "After the second blink turns Pin 13 LOW, add delay(2000); for the 2-second pause.",
+          "For the +30 XP Bonus: put pinMode(12, OUTPUT); in setup(), turn digitalWrite(12, HIGH); right before delay(2000);, and digitalWrite(12, LOW); at the top of loop()!"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const high13Count = (clean.match(/digitalWrite\s*\(\s*13\s*,\s*HIGH\s*\)/g) || []).length;
+          const low13Count = (clean.match(/digitalWrite\s*\(\s*13\s*,\s*LOW\s*\)/g) || []).length;
+          const delay200Count = (clean.match(/delay\s*\(\s*200\s*\)/g) || []).length;
+          const hasDelay2000 = /delay\s*\(\s*2000\s*\)/.test(clean);
+
+          if (high13Count < 2 || low13Count < 2) {
+            return { ok: false, msg: `Found ${high13Count} ON commands for Pin 13—you need 2 quick blinks (HIGH then LOW twice)!` };
+          }
+          if (delay200Count < 3) {
+            return { ok: false, msg: "Each quick blink needs delay(200) for ON and delay(200) for OFF." };
+          }
+          if (!hasDelay2000) {
+            return { ok: false, msg: "Missing the 2-second pause! Add delay(2000); at the end of loop()." };
+          }
+
+          const hasPin12Setup = /pinMode\s*\(\s*12\s*,\s*OUTPUT\s*\)/.test(clean);
+          const hasPin12High = /digitalWrite\s*\(\s*12\s*,\s*HIGH\s*\)/.test(clean);
+          const bonus = hasPin12Setup && hasPin12High;
+
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "🌟 Double-blink + Secondary Pin 12 Beacon verified! Monkeys won't dare come near!"
+              : "✅ Double-blink scarecrow pattern verified! Watch the beacon pulse on the right.",
+            simData: { bonus }
+          };
+        }
+      },
+      {
+        id: 2,
+        shortName: "The Farm Gate",
+        icon: "🔘",
+        title: "🔘 Level 2: The Farm Gate (Inputs & If/Else)",
+        filename: "level2_farm_gate.ino",
+        xp: 100,
+        badge: "🔘 Gatekeeper",
+        badgeDesc: "Read digital sensors/buttons and made smart if/else decisions.",
+        story: "Sensors are how robots feel the world! Wire a gate switch to Pin 2 using INPUT_PULLUP. When the gate button is pressed (LOW), sound the alert LED on Pin 13; otherwise keep it OFF.",
+        objectives: [
+          "Set pinMode(2, INPUT_PULLUP); and pinMode(13, OUTPUT);",
+          "Read the button with digitalRead(2) inside loop()",
+          "Use an if ( ... == LOW ) statement to turn Pin 13 HIGH, and else to turn it LOW"
+        ],
+        bonusText: "Print \"GATE ALERT!\" using Serial.println(\"GATE ALERT!\"); inside your if block (don't forget Serial.begin(9600); in setup)!",
+        starterCode: `void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
 }
-function next(){
-  const l=L[cur];
-  $('nxt').innerHTML=cur<L.length-1?'<div class="row"><button class="btn go" id="nl">🔓 Go to Level '+(cur+1)+'</button></div>':'<h3>🏆 You finished the whole quest, Master Farmer!</h3>';
-  if($('nl'))$('nl').onclick=()=>{cur++;draw();scrollTo({top:0,behavior:'smooth'})};
+
+void loop() {
+  int gateState = digitalRead(2);
+
+  // Write an if / else check:
+  // If gateState == LOW, turn Pin 13 HIGH
+  // Else, turn Pin 13 LOW
+  
+}`,
+        hints: [
+          "Because we use INPUT_PULLUP, pressing the button connects Pin 2 to GND, which reads as LOW.",
+          "Structure your decision like this: if (gateState == LOW) { digitalWrite(13, HIGH); } else { digitalWrite(13, LOW); }",
+          "Check your curly braces { } and make sure you used double equals == for comparison!"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const hasPullup = /pinMode\s*\(\s*2\s*,\s*INPUT_PULLUP\s*\)/.test(clean);
+          const hasRead = /digitalRead\s*\(\s*2\s*\)/.test(clean);
+          const hasIf = /if\s*\([^)]*==\s*LOW[^)]*\)/.test(clean);
+          const hasElse = /else/.test(clean);
+          const hasHigh = /digitalWrite\s*\(\s*13\s*,\s*HIGH\s*\)/.test(clean);
+          const hasLow = /digitalWrite\s*\(\s*13\s*,\s*LOW\s*\)/.test(clean);
+
+          if (!hasPullup) return { ok: false, msg: "Keep pinMode(2, INPUT_PULLUP); in setup() so the button doesn't float." };
+          if (!hasRead) return { ok: false, msg: "Use digitalRead(2) in loop() to check the gate switch." };
+          if (!hasIf) return { ok: false, msg: "Write an if (gateState == LOW) condition to detect when the button is pressed." };
+          if (!hasElse || !hasHigh || !hasLow) return { ok: false, msg: "Include both HIGH (inside if) and LOW (inside else) for Pin 13." };
+
+          const bonus = /Serial\.println\s*\(/.test(clean);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "🌟 Gate sensor + Serial alert active! Click the virtual Gate Button on the right to test it!"
+              : "✅ Gate switch logic compiled! Click the virtual Gate Button on the right to test your if/else code.",
+            simData: { bonus }
+          };
+        }
+      },
+      {
+        id: 3,
+        shortName: "Thirsty Soil",
+        icon: "💧",
+        title: "💧 Level 3: The Thirsty Soil (Analog Sensors)",
+        filename: "level3_soil_sensor.ino",
+        xp: 120,
+        badge: "💧 Soil Scientist",
+        badgeDesc: "Read real-time analog values from a farm soil moisture sensor.",
+        story: "Time for real agriculture tech! 🌱 A Soil Moisture Sensor outputs an analog number from 0 (bone dry) to 1023 (submerged in water) on pin A0. Read it and stream live data to the Serial Monitor!",
+        objectives: [
+          "Start serial communication with Serial.begin(9600); in setup()",
+          "Store analogRead(A0) inside an int moisture variable in loop()",
+          "Print the moisture reading with Serial.println(moisture);"
+        ],
+        bonusText: "Add delay(500); at the end of loop() so the Serial Monitor updates cleanly twice per second!",
+        starterCode: `void setup() {
+  // Start Serial Monitor at 9600 baud
+  
 }
-function boom(){const e=['🌱','🌾','⭐','🍅','🌻','🥕'];for(let i=0;i<36;i++){const s=document.createElement('span');s.className='fall';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3300)}}
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
-draw();
-</script>
+
+void loop() {
+  // Read analog pin A0 into an int variable named moisture
+  
+
+  // Print moisture to the Serial Monitor
+  
+}`,
+        hints: [
+          "Inside setup(), type: Serial.begin(9600);",
+          "Inside loop(), read the sensor with: int moisture = analogRead(A0);",
+          "Send the number to your screen with: Serial.println(moisture);"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const hasSerialBegin = /Serial\.begin\s*\(\s*9600\s*\)/.test(clean);
+          const hasAnalogRead = /int\s+moisture\s*=\s*analogRead\s*\(\s*A0\s*\)/.test(clean);
+          const hasSerialPrint = /Serial\.println\s*\(\s*moisture\s*\)/.test(clean);
+
+          if (!hasSerialBegin) return { ok: false, msg: "Add Serial.begin(9600); inside setup() to open the Serial Monitor." };
+          if (!hasAnalogRead) return { ok: false, msg: "Create the variable: int moisture = analogRead(A0);" };
+          if (!hasSerialPrint) return { ok: false, msg: "Print the sensor value using Serial.println(moisture);" };
+
+          const bonus = /delay\s*\(\s*\d+\s*\)/.test(clean);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "🌟 Live Soil Telemetry streaming! Drag the Soil Moisture slider on the right to see live readings."
+              : "✅ Soil sensor active! Drag the Soil Moisture slider on the right to test analogRead(A0).",
+            simData: { bonus }
+          };
+        }
+      },
+      {
+        id: 4,
+        shortName: "Auto Sprinkler",
+        icon: "🚰",
+        title: "🚰 Level 4: The Auto Sprinkler (Relay & Pump)",
+        filename: "level4_auto_sprinkler.ino",
+        xp: 140,
+        badge: "🚰 Hydro Engineer",
+        badgeDesc: "Automated a water pump relay using soil moisture thresholds.",
+        story: "Indian farmers lose up to 40% of water to over-irrigation. Let's automate it! Connect a Water Pump Relay to Pin 7. Whenever moisture drops below 400 (dry soil), turn the pump ON!",
+        objectives: [
+          "Set pinMode(7, OUTPUT); in setup()",
+          "Check if (moisture < 400) to turn Pin 7 HIGH (Pump ON)",
+          "Use else to turn Pin 7 LOW (Pump OFF) when soil is wet enough"
+        ],
+        bonusText: "Turn on a warning LED on Pin 13 whenever the pump is watering so the farmer sees it from afar!",
+        starterCode: `void setup() {
+  pinMode(7, OUTPUT); // Water Pump Relay
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int moisture = analogRead(A0);
+  Serial.println(moisture);
+
+  // If moisture is less than 400, turn pump (Pin 7) HIGH
+  // Otherwise, turn pump LOW
+  
+  delay(300);
+}`,
+        hints: [
+          "Use the less-than symbol < : if (moisture < 400) { ... }",
+          "Inside the if block, write: digitalWrite(7, HIGH);",
+          "Inside the else block, write: digitalWrite(7, LOW);"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const hasPin7 = /pinMode\s*\(\s*7\s*,\s*OUTPUT\s*\)/.test(clean);
+          const hasThreshold = /if\s*\(\s*moisture\s*<\s*400\s*\)/.test(clean);
+          const hasPumpOn = /digitalWrite\s*\(\s*7\s*,\s*HIGH\s*\)/.test(clean);
+          const hasPumpOff = /digitalWrite\s*\(\s*7\s*,\s*LOW\s*\)/.test(clean);
+          const hasElse = /else/.test(clean);
+
+          if (!hasPin7) return { ok: false, msg: "Make sure pinMode(7, OUTPUT); is declared in setup()." };
+          if (!hasThreshold) return { ok: false, msg: "Check the dry threshold using: if (moisture < 400)" };
+          if (!hasPumpOn || !hasPumpOff || !hasElse) return { ok: false, msg: "Turn Pin 7 HIGH when dry, and LOW in the else block when wet." };
+
+          const bonus = /digitalWrite\s*\(\s*13\s*,\s*HIGH\s*\)/.test(clean);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "🌟 Smart Irrigation + Status Beacon live! Slide soil moisture below 400 to trigger the pump!"
+              : "✅ Auto Sprinkler online! Drag the Soil Moisture slider below 400 on the right to watch the pump activate.",
+            simData: { bonus }
+          };
+        }
+      },
+      {
+        id: 5,
+        shortName: "Monkey Alarm",
+        icon: "🐒",
+        title: "🐒 Level 5: Ultrasonic Monkey Deterrent",
+        filename: "level5_monkey_alarm.ino",
+        xp: 160,
+        badge: "🐒 Crop Defender",
+        badgeDesc: "Used HC-SR04 ultrasonic sonar and tone() alarms to protect crops.",
+        story: "Wild boars and monkeys raid crops! Use an HC-SR04 Ultrasonic Sonar Sensor (Trig Pin 9, Echo Pin 10) to measure distance in centimeters. If an animal comes closer than 50 cm, blast a 2000Hz alarm on Buzzer Pin 8!",
+        objectives: [
+          "Calculate distance using pulseIn(10, HIGH) * 0.034 / 2",
+          "If distance < 50, activate buzzer with tone(8, 2000)",
+          "Otherwise silence the buzzer with noTone(8)"
+        ],
+        bonusText: "Flash Pin 13 HIGH during an intruder alert and LOW when the perimeter is clear!",
+        starterCode: `const int trigPin = 9;
+const int echoPin = 10;
+const int buzzerPin = 8;
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(buzzerPin, OUTPUT);
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Send 10us ultrasonic pulse
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH);
+  int distance = duration * 0.034 / 2;
+
+  // If distance < 50, call tone(buzzerPin, 2000);
+  // Else, call noTone(buzzerPin);
+  
+  delay(200);
+}`,
+        hints: [
+          "Check the distance with: if (distance < 50) { tone(buzzerPin, 2000); }",
+          "To stop the buzzer when no monkey is nearby, use: else { noTone(buzzerPin); }",
+          "You can write either tone(8, 2000) or tone(buzzerPin, 2000)—both work!"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const hasPulse = /pulseIn\s*\(/.test(clean);
+          const hasIfDist = /if\s*\(\s*distance\s*<\s*50\s*\)/.test(clean);
+          const hasTone = /tone\s*\(\s*(buzzerPin|8)\s*,\s*\d+\s*\)/.test(clean);
+          const hasNoTone = /noTone\s*\(\s*(buzzerPin|8)\s*\)/.test(clean);
+
+          if (!hasPulse) return { ok: false, msg: "Keep the pulseIn(echoPin, HIGH) sonar measurement in loop()." };
+          if (!hasIfDist) return { ok: false, msg: "Add: if (distance < 50) to detect intruders within 50 cm." };
+          if (!hasTone || !hasNoTone) return { ok: false, msg: "Use tone(buzzerPin, 2000); when close, and noTone(buzzerPin); when clear." };
+
+          const bonus = /digitalWrite\s*\(\s*13\s*,\s*HIGH\s*\)/.test(clean);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "🌟 Ultrasonic Sonar + Strobe + Buzzer armed! Move the Monkey Distance slider under 50 cm!"
+              : "✅ Perimeter sonar active! Drag the Monkey Distance slider under 50 cm on the right to test the alarm.",
+            simData: { bonus }
+          };
+        }
+      },
+      {
+        id: 6,
+        shortName: "Robot Wheels",
+        icon: "⚙️",
+        title: "⚙️ Level 6: Rover Drive & L298N Motor Control",
+        filename: "level6_rover_motors.ino",
+        xp: 180,
+        badge: "⚙️ Rover Pilot",
+        badgeDesc: "Controlled dual DC gear motors and PWM speed for field navigation.",
+        story: "A stationary sensor only watches one plant—a 3D-printed rover patrols the whole field! 🚜 Program an L298N Motor Driver: set Left Motor (IN1=4, IN2=5) and Right Motor (IN3=6, IN4=7) forward, and set PWM speed on ENA (Pin 3) to 200!",
+        objectives: [
+          "Drive Left Motor forward: digitalWrite(4, HIGH) & digitalWrite(5, LOW)",
+          "Drive Right Motor forward: digitalWrite(6, HIGH) & digitalWrite(7, LOW)",
+          "Set motor speed with analogWrite(3, 200);"
+        ],
+        bonusText: "Also set Right Motor PWM speed on ENB (Pin 11) with analogWrite(11, 200); for balanced dual-wheel power!",
+        starterCode: `void setup() {
+  pinMode(3, OUTPUT);  // ENA Speed (Left)
+  pinMode(4, OUTPUT);  // IN1
+  pinMode(5, OUTPUT);  // IN2
+  pinMode(6, OUTPUT);  // IN3
+  pinMode(7, OUTPUT);  // IN4
+  pinMode(11, OUTPUT); // ENB Speed (Right)
+}
+
+void loop() {
+  // 1. Set Left Motor Forward (IN1 HIGH, IN2 LOW)
+  
+
+  // 2. Set Right Motor Forward (IN3 HIGH, IN4 LOW)
+  
+
+  // 3. Set PWM Speed to 200 on Pin 3 (and Pin 11 for Bonus!)
+  
+}`,
+        hints: [
+          "To spin a DC motor forward on L298N, one IN pin is HIGH and its pair is LOW: digitalWrite(4, HIGH); digitalWrite(5, LOW);",
+          "Do the same for the right motor: digitalWrite(6, HIGH); digitalWrite(7, LOW);",
+          "analogWrite(pin, value) takes a speed from 0 (stop) to 255 (full speed). Use analogWrite(3, 200);"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const leftFwd = /digitalWrite\s*\(\s*4\s*,\s*HIGH\s*\)/.test(clean) && /digitalWrite\s*\(\s*5\s*,\s*LOW\s*\)/.test(clean);
+          const rightFwd = /digitalWrite\s*\(\s*6\s*,\s*HIGH\s*\)/.test(clean) && /digitalWrite\s*\(\s*7\s*,\s*LOW\s*\)/.test(clean);
+          const pwm3 = /analogWrite\s*\(\s*3\s*,\s*200\s*\)/.test(clean);
+
+          if (!leftFwd) return { ok: false, msg: "Set Left Motor forward: digitalWrite(4, HIGH); and digitalWrite(5, LOW);" };
+          if (!rightFwd) return { ok: false, msg: "Set Right Motor forward: digitalWrite(6, HIGH); and digitalWrite(7, LOW);" };
+          if (!pwm3) return { ok: false, msg: "Set motor speed with analogWrite(3, 200);" };
+
+          const bonus = /analogWrite\s*\(\s*11\s*,\s*200\s*\)/.test(clean);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "🌟 Dual-PWM 4WD Rover rolling at 200/255 speed! Watch the wheels spin on the right!"
+              : "✅ Rover drive engaged! Watch your virtual 3D-printed rover wheels spin on the right.",
+            simData: { bonus, speed: 200 }
+          };
+        }
+      },
+      {
+        id: 7,
+        shortName: "The Phone Link",
+        icon: "📶",
+        title: "📶 Level 7: ESP32 Wi-Fi & Farmer Cloud Alerts",
+        filename: "level7_esp32_wifi.ino",
+        xp: 200,
+        badge: "📶 IoT Architect",
+        badgeDesc: "Connected ESP32 to Wi-Fi to beam live farm telemetry to a phone.",
+        story: "This is where your project becomes truly IIT-level! Upgrade to the ESP32 chip with built-in Wi-Fi. Connect to the farm hotspot and transmit live soil alerts to the farmer's phone dashboard.",
+        objectives: [
+          "Include the ESP32 Wi-Fi library: #include <WiFi.h>",
+          "Connect in setup() using WiFi.begin(ssid, password);",
+          "Print \"WiFi Connected!\" once WiFi.status() == WL_CONNECTED"
+        ],
+        bonusText: "Print the ESP32's local IP address using Serial.println(WiFi.localIP()); so the farmer can open the web dashboard!",
+        starterCode: `#include <WiFi.h>
+
+const char* ssid = "Viraj_SmartFarm_5G";
+const char* password = "atl_robotics_2026";
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Start Wi-Fi connection using ssid and password
+  
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("WiFi Connected!");
+  // Bonus: print WiFi.localIP() below!
+  
+}
+
+void loop() {
+  // Telemetry broadcast loop
+  delay(2000);
+}`,
+        hints: [
+          "Pass the two network variables into WiFi.begin: WiFi.begin(ssid, password);",
+          "Make sure #include <WiFi.h> stays at the very top of the sketch.",
+          "For the +30 XP Bonus, add: Serial.println(WiFi.localIP()); right after Serial.println(\"WiFi Connected!\");"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const hasInclude = /#include\s*<WiFi\.h>/.test(clean);
+          const hasBegin = /WiFi\.begin\s*\(\s*ssid\s*,\s*password\s*\)/.test(clean);
+          const hasStatus = /WiFi\.status\s*\(\s*\)/.test(clean);
+
+          if (!hasInclude) return { ok: false, msg: "Include #include <WiFi.h> at the top of your ESP32 code." };
+          if (!hasBegin) return { ok: false, msg: "Call WiFi.begin(ssid, password); inside setup()." };
+          if (!hasStatus) return { ok: false, msg: "Check WiFi.status() == WL_CONNECTED before transmitting data." };
+
+          const bonus = /WiFi\.localIP\s*\(\s*\)/.test(clean);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "🌟 ESP32 Online at 192.168.4.1! Live Farm Cloud Telemetry active!"
+              : "✅ ESP32 connected to Wi-Fi! Live farm telemetry is beaming to the farmer's phone.",
+            simData: { bonus }
+          };
+        }
+      },
+      {
+        id: 8,
+        shortName: "BOSS: IIT Smart Farm",
+        icon: "👑",
+        title: "👑 BOSS LEVEL: IIT-Level Autonomous Smart Farm Robot",
+        filename: "Viraj_IIT_SmartFarm_Master.ino",
+        xp: 300,
+        badge: "👑 IIT Robotics Champion",
+        badgeDesc: "Built the complete autonomous smart farming robot code for ATL Nationals!",
+        story: "FINAL BOSS MISSION! Combine everything you mastered into ONE master autonomous sketch for your ATL competition robot: Soil Moisture Auto-Irrigation + Ultrasonic Monkey Defense + Rover Patrol + ESP32 Phone Alerts. Complete this to unlock your downloadable master .ino file!",
+        objectives: [
+          "Read soil moisture with analogRead(34) and trigger Pump Pin 26 if moisture < 400",
+          "Check ultrasonic distance and trigger Buzzer tone(25, 2000) if distance < 50",
+          "Send live JSON/status telemetry over Serial / Wi-Fi to the farmer"
+        ],
+        bonusText: "Drive the rover forward (digitalWrite(18, HIGH)) only when the path is clear (distance >= 50)!",
+        starterCode: `// =====================================================
+// VIRAJ'S IIT-LEVEL AUTONOMOUS SMART FARM ROBOT (ESP32)
+// =====================================================
+#include <WiFi.h>
+
+const int SOIL_PIN   = 34; // Analog Soil Sensor
+const int PUMP_PIN   = 26; // Water Pump Relay
+const int TRIG_PIN   = 12; // Ultrasonic Trig
+const int ECHO_PIN   = 14; // Ultrasonic Echo
+const int BUZZER_PIN = 25; // Monkey Deterrent Buzzer
+const int MOTOR_PIN  = 18; // Rover Drive Enable
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PUMP_PIN, OUTPUT);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(MOTOR_PIN, OUTPUT);
+}
+
+void loop() {
+  // 1. Read Soil Moisture
+  int moisture = analogRead(SOIL_PIN);
+
+  // 2. Measure Ultrasonic Distance
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  int distance = pulseIn(ECHO_PIN, HIGH) * 0.034 / 2;
+
+  // TODO A: If moisture < 400, turn PUMP_PIN HIGH, else LOW
+  
+
+  // TODO B: If distance < 50, sound tone(BUZZER_PIN, 2000) & stop MOTOR_PIN LOW
+  //         Else, noTone(BUZZER_PIN) & drive MOTOR_PIN HIGH
+  
+
+  // TODO C: Print telemetry using Serial.println(...)
+  
+  delay(300);
+}`,
+        hints: [
+          "For TODO A: if (moisture < 400) { digitalWrite(PUMP_PIN, HIGH); } else { digitalWrite(PUMP_PIN, LOW); }",
+          "For TODO B: if (distance < 50) { tone(BUZZER_PIN, 2000); digitalWrite(MOTOR_PIN, LOW); } else { noTone(BUZZER_PIN); digitalWrite(MOTOR_PIN, HIGH); }",
+          "For TODO C: Serial.println(\"Soil: \" + String(moisture) + \" | Dist: \" + String(distance));"
+        ],
+        validate: (code) => {
+          const clean = stripComments(code);
+          const hasSoilRead = /analogRead\s*\(\s*(SOIL_PIN|34)\s*\)/.test(clean);
+          const hasMoistureCheck = /if\s*\(\s*moisture\s*<\s*400\s*\)/.test(clean);
+          const hasPumpCtrl = /digitalWrite\s*\(\s*(PUMP_PIN|26)\s*,\s*HIGH\s*\)/.test(clean);
+          const hasDistCheck = /if\s*\(\s*distance\s*<\s*50\s*\)/.test(clean);
+          const hasBuzzer = /tone\s*\(\s*(BUZZER_PIN|25)\s*,\s*\d+\s*\)/.test(clean);
+          const hasSerial = /Serial\.println\s*\(/.test(clean);
+
+          if (!hasSoilRead || !hasMoistureCheck || !hasPumpCtrl) {
+            return { ok: false, msg: "TODO A incomplete: Read SOIL_PIN and turn PUMP_PIN HIGH when moisture < 400." };
+          }
+          if (!hasDistCheck || !hasBuzzer) {
+            return { ok: false, msg: "TODO B incomplete: Check if (distance < 50) and activate tone(BUZZER_PIN, 2000)." };
+          }
+          if (!hasSerial) {
+            return { ok: false, msg: "TODO C incomplete: Add Serial.println(...) to stream live farm telemetry." };
+          }
+
+          const bonus = /digitalWrite\s*\(\s*(MOTOR_PIN|18)\s*,\s*HIGH\s*\)/.test(clean);
+          return {
+            ok: true,
+            bonus,
+            msg: bonus
+              ? "👑 BOSS DEFEATED! Full Autonomous Smart Farm Rover ready for IIT! Download your .ino file!"
+              : "👑 BOSS LEVEL CLEARED! Your Smart Farm system is ready. Click '⬇️ .ino' to download for Arduino IDE!",
+            simData: { bonus }
+          };
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "viraj_arduino_quest_save_v1";
+
+    let state = {
+      currentLevel: 1,         // Start on Level 1 since Level 0 was completed in chat
+      unlockedLevel: 1,        // Highest unlocked level
+      completedLevels: [0],    // Level 0 pre-completed
+      bonusLevels: [],         // Levels where bonus XP was earned
+      xp: 50,                  // Starting XP from Level 0
+      savedCode: {},           // { levelId: "code string" }
+      revealedHints: {},       // { levelId: count }
+      simInputs: {
+        gatePressed: false,
+        soilMoisture: 650,
+        monkeyDistance: 120
+      }
+    };
+
+    let simInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not read saved progress:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not save progress:", e);
+      }
+    }
+
+    // =========================================================================
+    // 3. UI RENDERING & LEVEL NAVIGATION
+    // =========================================================================
+    function initApp() {
+      loadState();
+      renderHUD();
+      renderLevelMap();
+      loadLevel(state.currentLevel);
+      setupEditorListeners();
+    }
+
+    function renderHUD() {
+      document.getElementById("hud-level").textContent = `${state.unlockedLevel} / 8`;
+      document.getElementById("hud-xp").textContent = `${state.xp} XP`;
+      document.getElementById("hud-badge-count").textContent = state.completedLevels.length;
+      document.getElementById("completion-fraction").textContent = `${state.completedLevels.length}/9 Done`;
+
+      const pct = Math.min(100, Math.round((state.completedLevels.length / LEVELS.length) * 100));
+      document.getElementById("global-progress-bar").style.width = `${pct}%`;
+    }
+
+    function renderLevelMap() {
+      const container = document.getElementById("level-map-list");
+      container.innerHTML = "";
+
+      LEVELS.forEach(lvl => {
+        const isCompleted = state.completedLevels.includes(lvl.id);
+        const isUnlocked = lvl.id <= state.unlockedLevel;
+        const isCurrent = lvl.id === state.currentLevel;
+
+        let statusBadge = "🔒";
+        if (isCompleted) statusBadge = "✅";
+        else if (isCurrent) statusBadge = "▶️";
+        else if (isUnlocked) statusBadge = "🔓";
+
+        const btn = document.createElement("button");
+        btn.disabled = !isUnlocked;
+        btn.onclick = () => loadLevel(lvl.id);
+
+        btn.className = `flex-shrink-0 lg:w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+          isCurrent
+            ? "bg-emerald-500/20 border-emerald-400 text-white shadow-md shadow-emerald-500/15"
+            : isUnlocked
+              ? "bg-cyber-card/80 hover:bg-emerald-900/40 border-emerald-800/70 text-emerald-100"
+              : "bg-black/30 border-slate-800/70 text-slate-500 cursor-not-allowed opacity-65"
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-base">${lvl.icon}</span>
+            <div class="truncate">
+              <div class="text-[10px] font-mono uppercase tracking-wider ${isCurrent ? "text-emerald-300" : "text-emerald-500/80"}">
+                Lvl ${lvl.id} ${lvl.id === 8 ? "• BOSS" : ""}
+              </div>
+              <div class="text-xs font-bold truncate">${lvl.shortName}</div>
+            </div>
+          </div>
+          <span class="text-xs">${statusBadge}</span>
+        `;
+
+        container.appendChild(btn);
+      });
+    }
+
+    function loadLevel(levelId) {
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+      }
+
+      state.currentLevel = levelId;
+      saveState();
+
+      const lvl = LEVELS[levelId];
+      const isCompleted = state.completedLevels.includes(levelId);
+      const hasBonus = state.bonusLevels.includes(levelId);
+
+      // Update Mission Card
+      document.getElementById("mission-badge-pill").textContent = levelId === 8 ? "👑 FINAL BOSS" : `LEVEL ${levelId}`;
+      document.getElementById("mission-xp-pill").textContent = `+${lvl.xp} XP Reward`;
+
+      const statusPill = document.getElementById("mission-status-pill");
+      if (isCompleted) {
+        statusPill.textContent = "✅ Completed";
+        statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50";
+      } else {
+        statusPill.textContent = "▶️ Active Mission";
+        statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+      }
+
+      document.getElementById("mission-title").textContent = lvl.title;
+      document.getElementById("mission-story").textContent = lvl.story;
+
+      // Objectives list
+      const objList = document.getElementById("mission-objectives");
+      objList.innerHTML = lvl.objectives.map(obj => `
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 font-bold mt-0.5">▹</span>
+          <span>${obj}</span>
+        </li>
+      `).join("");
+
+      // Bonus challenge
+      document.getElementById("mission-bonus-text").textContent = lvl.bonusText;
+      const bonusTag = document.getElementById("bonus-status-tag");
+      if (hasBonus) {
+        bonusTag.textContent = "✅ Earned!";
+        bonusTag.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300";
+      } else {
+        bonusTag.textContent = "Optional";
+        bonusTag.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300";
+      }
+
+      // Hints state
+      const usedHints = state.revealedHints[levelId] || 0;
+      document.getElementById("hints-left-count").textContent = Math.max(0, 3 - usedHints);
+      renderRevealedHints(levelId);
+
+      // Editor setup
+      document.getElementById("editor-filename").textContent = lvl.filename;
+      const textarea = document.getElementById("code-textarea");
+      textarea.value = state.savedCode[levelId] !== undefined ? state.savedCode[levelId] : lvl.starterCode;
+      updateLineNumbers();
+
+      // Reset compiler output & next button
+      document.getElementById("compiler-status-badge").textContent = "READY";
+      document.getElementById("compiler-status-badge").className = "text-emerald-300";
+      document.getElementById("compiler-output").innerHTML = `Click <strong class="text-emerald-300">"Verify & Run on Hardware"</strong> to test your Level ${levelId} code!`;
+
+      const nextBtn = document.getElementById("next-level-btn");
+      if (isCompleted && levelId < 8) {
+        nextBtn.classList.remove("hidden");
+      } else {
+        nextBtn.classList.add("hidden");
+      }
+
+      renderLevelMap();
+      renderHardwareStage(levelId, false, {});
+    }
+
+    // =========================================================================
+    // 4. CODE EDITOR HELPERS (LINE NUMBERS, TAB KEY, COPY, DOWNLOAD .INO)
+    // =========================================================================
+    function setupEditorListeners() {
+      const textarea = document.getElementById("code-textarea");
+      textarea.addEventListener("input", () => {
+        state.savedCode[state.currentLevel] = textarea.value;
+        saveState();
+        updateLineNumbers();
+      });
+
+      textarea.addEventListener("scroll", () => {
+        document.getElementById("line-numbers").scrollTop = textarea.scrollTop;
+      });
+
+      textarea.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          textarea.value = textarea.value.substring(0, start) + "  " + textarea.value.substring(end);
+          textarea.selectionStart = textarea.selectionEnd = start + 2;
+          state.savedCode[state.currentLevel] = textarea.value;
+          saveState();
+          updateLineNumbers();
+        }
+      });
+    }
+
+    function updateLineNumbers() {
+      const textarea = document.getElementById("code-textarea");
+      const lines = textarea.value.split("\n").length;
+      const gutter = document.getElementById("line-numbers");
+      gutter.innerHTML = Array.from({ length: Math.max(lines, 12) }, (_, i) => i + 1).join("<br>");
+    }
+
+    function resetCurrentCode() {
+      const lvl = LEVELS[state.currentLevel];
+      document.getElementById("code-textarea").value = lvl.starterCode;
+      state.savedCode[state.currentLevel] = lvl.starterCode;
+      saveState();
+      updateLineNumbers();
+      showToast("Starter code restored!", "↺");
+    }
+
+    function copyEditorCode() {
+      const textarea = document.getElementById("code-textarea");
+      textarea.select();
+      document.execCommand("copy");
+      showToast("Code copied to clipboard!", "📋");
+    }
+
+    function downloadInoFile() {
+      const lvl = LEVELS[state.currentLevel];
+      const code = document.getElementById("code-textarea").value;
+      const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = lvl.filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${lvl.filename}!`, "⬇️");
+    }
+
+    // =========================================================================
+    // 5. HINTS SYSTEM
+    // =========================================================================
+    function revealNextHint() {
+      const id = state.currentLevel;
+      const currentCount = state.revealedHints[id] || 0;
+      if (currentCount >= 3) {
+        showToast("All 3 hints already revealed!", "💡");
+        return;
+      }
+      state.revealedHints[id] = currentCount + 1;
+      saveState();
+      document.getElementById("hints-left-count").textContent = 3 - state.revealedHints[id];
+      renderRevealedHints(id);
+    }
+
+    function renderRevealedHints(levelId) {
+      const count = state.revealedHints[levelId] || 0;
+      const container = document.getElementById("hints-container");
+      if (count === 0) {
+        container.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+      }
+      container.classList.remove("hidden");
+      const lvl = LEVELS[levelId];
+      container.innerHTML = lvl.hints.slice(0, count).map((h, idx) => `
+        <div class="px-3.5 py-2.5 rounded-xl bg-amber-950/50 border border-amber-500/40 text-xs text-amber-100 flex items-start gap-2">
+          <span class="font-bold text-amber-300">💡 Hint ${idx + 1}:</span>
+          <span>${h}</span>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 6. COMPILER & CODE VALIDATION ENGINE
+    // =========================================================================
+    function stripComments(code) {
+      return code
+        .replace(/\/\/.*$/gm, "")
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+    }
+
+    function runAndValidateLevel() {
+      const lvl = LEVELS[state.currentLevel];
+      const userCode = document.getElementById("code-textarea").value;
+      const statusBadge = document.getElementById("compiler-status-badge");
+      const outputBox = document.getElementById("compiler-output");
+
+      // Basic C++ syntax sanity checks (matching braces & semicolons check)
+      const openBraces = (userCode.match(/\{/g) || []).length;
+      const closeBraces = (userCode.match(/\}/g) || []).length;
+      if (openBraces !== closeBraces) {
+        statusBadge.textContent = "SYNTAX ERROR";
+        statusBadge.className = "text-rose-400 font-bold";
+        outputBox.innerHTML = `<span class="text-rose-400">❌ Brace mismatch:</span> You have ${openBraces} opening '{' and ${closeBraces} closing '}' braces.`;
+        return;
+      }
+
+      const result = lvl.validate(userCode);
+
+      if (!result.ok) {
+        statusBadge.textContent = "CHECK FAILED";
+        statusBadge.className = "text-amber-400 font-bold";
+        outputBox.innerHTML = `<span class="text-amber-300">⚠️ Almost there:</span> ${result.msg}`;
+        renderHardwareStage(lvl.id, false, {});
+        return;
+      }
+
+      // SUCCESS!
+      statusBadge.textContent = "COMPILED & RUNNING";
+      statusBadge.className = "text-emerald-300 font-bold";
+      outputBox.innerHTML = `<span class="text-emerald-300 font-bold">${result.msg}</span>`;
+
+      // Start live hardware simulation
+      renderHardwareStage(lvl.id, true, result.simData || {});
+
+      // Award XP & Unlock Next Level if first time completing
+      const firstTimeComplete = !state.completedLevels.includes(lvl.id);
+      const firstTimeBonus = result.bonus && !state.bonusLevels.includes(lvl.id);
+
+      let earnedXP = 0;
+      if (firstTimeComplete) {
+        state.completedLevels.push(lvl.id);
+        earnedXP += lvl.xp;
+        if (lvl.id < 8 && state.unlockedLevel <= lvl.id) {
+          state.unlockedLevel = lvl.id + 1;
+        }
+      }
+      if (firstTimeBonus) {
+        state.bonusLevels.push(lvl.id);
+        earnedXP += 30;
+      }
+
+      if (earnedXP > 0) {
+        state.xp += earnedXP;
+        saveState();
+        renderHUD();
+        renderLevelMap();
+        triggerConfetti();
+
+        if (firstTimeComplete) {
+          document.getElementById("levelup-title").textContent =
+            lvl.id === 8 ? "👑 IIT Smart Farm Complete!" : `Level ${lvl.id + 1} Unlocked!`;
+          document.getElementById("levelup-desc").textContent =
+            lvl.id === 8
+              ? "Incredible work, Viraj! You built the entire autonomous farming system. Download your .ino master file for your ATL lab!"
+              : `Awesome job, Farmer Viraj! ${LEVELS[lvl.id + 1].title} is now unlocked on your Quest Map.`;
+          document.getElementById("levelup-xp").textContent = `+${earnedXP} XP`;
+          document.getElementById("levelup-badge").textContent = lvl.badge;
+          openModal("levelup-modal");
+        } else if (firstTimeBonus) {
+          showToast(`Bonus Challenge Complete! +30 XP!`, "⭐");
+        }
+      }
+
+      if (lvl.id < 8) {
+        document.getElementById("next-level-btn").classList.remove("hidden");
+      }
+      if (firstTimeBonus) {
+        document.getElementById("bonus-status-tag").textContent = "✅ Earned!";
+        document.getElementById("bonus-status-tag").className = "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300";
+      }
+    }
+
+    function goToNextLevel() {
+      if (state.currentLevel < 8 && state.unlockedLevel >= state.currentLevel + 1) {
+        loadLevel(state.currentLevel + 1);
+      }
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE HARDWARE SIMULATOR VISUALIZERS (LEVELS 0 - 8)
+    // =========================================================================
+    function logSerial(line) {
+      const box = document.getElementById("serial-monitor-log");
+      const div = document.createElement("div");
+      div.textContent = `> ${line}`;
+      box.appendChild(div);
+      if (box.children.length > 25) {
+        box.removeChild(box.firstChild);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearSerialMonitor() {
+      document.getElementById("serial-monitor-log").innerHTML = `<div class="text-emerald-500/70">// Serial Monitor cleared</div>`;
+    }
+
+    function renderHardwareStage(levelId, isRunning, simData) {
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+      }
+
+      const stage = document.getElementById("hardware-stage");
+      const controls = document.getElementById("hardware-controls");
+      controls.innerHTML = "";
+
+      // LEVEL 0: Single Blink LED
+      if (levelId === 0) {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-3">
+            <div id="sim-led-13" class="w-16 h-16 rounded-full border-4 led-bulb led-off flex items-center justify-center text-xs font-mono font-bold text-white/80">
+              D13
+            </div>
+            <div class="text-xs font-mono text-emerald-300">Arduino Pin 13 Built-in LED</div>
+          </div>
+        `;
+        if (isRunning) {
+          const speed = simData.delays && simData.delays[0] ? Math.max(150, Math.min(1200, simData.delays[0])) : 800;
+          let on = false;
+          simInterval = setInterval(() => {
+            on = !on;
+            const led = document.getElementById("sim-led-13");
+            if (led) led.className = `w-16 h-16 rounded-full border-4 led-bulb ${on ? "led-on-red" : "led-off"} flex items-center justify-center text-xs font-mono font-bold text-white`;
+          }, speed);
+        }
+      }
+
+      // LEVEL 1: Scarecrow Double Blink + Bonus Pin 12
+      else if (levelId === 1) {
+        stage.innerHTML = `
+          <div class="flex items-center gap-8">
+            <div class="flex flex-col items-center gap-2">
+              <div id="sim-led-13" class="w-16 h-16 rounded-full border-4 led-bulb led-off flex items-center justify-center text-xs font-mono font-bold text-white">D13</div>
+              <span class="text-[11px] font-mono text-emerald-300">Scarecrow Red</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div id="sim-led-12" class="w-16 h-16 rounded-full border-4 led-bulb led-off flex items-center justify-center text-xs font-mono font-bold text-white">D12</div>
+              <span class="text-[11px] font-mono text-amber-300">Bonus Amber</span>
+            </div>
+          </div>
+          <div id="sim-pattern-label" class="mt-4 text-xs font-mono text-emerald-400">
+            ${isRunning ? "Running pattern: Blink 1 → Blink 2 → 2s Pause" : "Press 'Verify & Run' to test pattern"}
+          </div>
+        `;
+        if (isRunning) {
+          // Sequence steps: [d13On, d12On, durationMs, label]
+          const steps = [
+            [true, false, 200, "⚡ Quick Blink #1 (ON)"],
+            [false, false, 200, "⚡ Quick Blink #1 (OFF)"],
+            [true, false, 200, "⚡ Quick Blink #2 (ON)"],
+            [false, false, 200, "⚡ Quick Blink #2 (OFF)"],
+            [false, !!simData.bonus, 1500, "😴 Long Pause (2000ms)"]
+          ];
+          let stepIdx = 0;
+          const runStep = () => {
+            const [d13, d12, dur, lbl] = steps[stepIdx];
+            const el13 = document.getElementById("sim-led-13");
+            const el12 = document.getElementById("sim-led-12");
+            const elLbl = document.getElementById("sim-pattern-label");
+            if (!el13) return;
+            el13.className = `w-16 h-16 rounded-full border-4 led-bulb ${d13 ? "led-on-red" : "led-off"} flex items-center justify-center text-xs font-mono font-bold text-white`;
+            el12.className = `w-16 h-16 rounded-full border-4 led-bulb ${d12 ? "led-on-amber" : "led-off"} flex items-center justify-center text-xs font-mono font-bold text-white`;
+            elLbl.textContent = lbl;
+            stepIdx = (stepIdx + 1) % steps.length;
+            simInterval = setTimeout(runStep, dur);
+          };
+          runStep();
+        }
+      }
+
+      // LEVEL 2: Farm Gate Push Button
+      else if (levelId === 2) {
+        stage.innerHTML = `
+          <div class="flex items-center gap-8">
+            <button id="virtual-gate-btn"
+              onmousedown="setGateState(true, ${isRunning}, ${!!simData.bonus})"
+              onmouseup="setGateState(false, ${isRunning}, ${!!simData.bonus})"
+              ontouchstart="setGateState(true, ${isRunning}, ${!!simData.bonus})"
+              ontouchend="setGateState(false, ${isRunning}, ${!!simData.bonus})"
+              class="px-5 py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/30 border-2 border-cyan-300 select-none">
+              🔘 Hold Gate Switch (D2)
+            </button>
+            <div class="flex flex-col items-center gap-2">
+              <div id="sim-gate-led" class="w-16 h-16 rounded-full border-4 led-bulb led-off flex items-center justify-center text-xs font-mono font-bold text-white">D13</div>
+              <span class="text-[11px] font-mono text-emerald-300">Gate Alert LED</span>
+            </div>
+          </div>
+          <div id="gate-readout" class="mt-4 text-xs font-mono text-cyan-300">
+            Pin D2 State: HIGH (Gate Closed)
+          </div>
+        `;
+      }
+
+      // LEVEL 3 & LEVEL 4: Soil Moisture Sensor & Water Pump Relay
+      else if (levelId === 3 || levelId === 4) {
+        const m = state.simInputs.soilMoisture;
+        const pumpOn = isRunning && levelId === 4 && m < 400;
+        stage.innerHTML = `
+          <div class="w-full flex items-center justify-around gap-4">
+            <div class="flex flex-col items-center">
+              <div class="text-3xl mb-1">🌱</div>
+              <div class="w-16 h-20 rounded-xl bg-amber-950/80 border-2 border-amber-700/70 relative overflow-hidden flex items-end">
+                <div id="soil-water-bar" class="w-full bg-cyan-500/60 transition-all duration-200" style="height: ${Math.round((m / 1023) * 100)}%"></div>
+                <span id="soil-val-text" class="absolute inset-0 flex items-center justify-center font-mono text-xs font-black text-white drop-shadow">${m}</span>
+              </div>
+              <span class="mt-1.5 text-[11px] font-mono text-emerald-300">Soil A0</span>
+            </div>
+
+            ${levelId === 4 ? `
+            <div class="flex flex-col items-center">
+              <div id="pump-visual" class="w-20 h-20 rounded-2xl border-2 ${pumpOn ? "bg-cyan-500/25 border-cyan-400 text-cyan-300 water-active" : "bg-slate-900 border-slate-700 text-slate-500"} flex flex-col items-center justify-center transition">
+                <span class="text-2xl">${pumpOn ? "💦" : "🚰"}</span>
+                <span class="text-[10px] font-mono font-bold mt-1">${pumpOn ? "PUMP ON" : "PUMP OFF"}</span>
+              </div>
+              <span class="mt-1.5 text-[11px] font-mono text-cyan-300">Relay Pin 7</span>
+            </div>
+            ` : ""}
+          </div>
+        `;
+
+        controls.innerHTML = `
+          <div class="bg-black/40 p-3 rounded-xl border border-emerald-800/70">
+            <div class="flex justify-between text-xs font-mono mb-1">
+              <span class="text-amber-300">🏜️ Dry (0)</span>
+              <span id="slider-moisture-label" class="text-emerald-300 font-bold">Moisture: ${m}</span>
+              <span class="text-cyan-300">🌊 Wet (1023)</span>
+            </div>
+            <input type="range" min="0" max="1023" value="${m}" oninput="updateSoilMoisture(this.value, ${levelId}, ${isRunning}, ${!!simData.bonus})"
+              class="w-full accent-emerald-400 cursor-pointer" />
+          </div>
+        `;
+
+        if (isRunning) {
+          logSerial(`Moisture A0 = ${m}${levelId === 4 ? (m < 400 ? " -> DRY! Pump ON" : " -> WET! Pump OFF") : ""}`);
+        }
+      }
+
+      // LEVEL 5: Ultrasonic Monkey Radar & Buzzer
+      else if (levelId === 5) {
+        const dist = state.simInputs.monkeyDistance;
+        const alert = isRunning && dist < 50;
+        stage.innerHTML = `
+          <div class="relative flex flex-col items-center justify-center w-full">
+            <div class="flex items-center justify-between w-full max-w-xs px-4">
+              <div class="flex flex-col items-center">
+                <div class="w-14 h-14 rounded-2xl bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-2xl relative">
+                  📡
+                  ${isRunning ? `<span class="absolute inset-0 rounded-2xl border-2 border-cyan-400 radar-wave"></span>` : ""}
+                </div>
+                <span class="text-[10px] font-mono text-cyan-300 mt-1">HC-SR04</span>
+              </div>
+
+              <div class="flex-1 mx-3 border-b-2 border-dashed ${alert ? "border-rose-500" : "border-emerald-600"} text-center pb-1">
+                <span id="monkey-dist-readout" class="text-xs font-mono font-black ${alert ? "text-rose-400" : "text-emerald-300"}">${dist} cm</span>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <div id="monkey-icon" class="text-4xl transition-transform ${alert ? "scale-125 animate-bounce" : ""}">🐒</div>
+                <span class="text-[10px] font-mono text-amber-300 mt-1">Intruder</span>
+              </div>
+            </div>
+
+            <div id="buzzer-status-pill" class="mt-4 px-3 py-1 rounded-full text-xs font-mono font-bold ${alert ? "bg-rose-500/25 text-rose-300 border border-rose-500" : "bg-emerald-950 text-emerald-400 border border-emerald-800"}">
+              ${alert ? "🔊 ALARM BLASTING (2000Hz)!" : "🔇 Perimeter Clear"}
+            </div>
+          </div>
+        `;
+
+        controls.innerHTML = `
+          <div class="bg-black/40 p-3 rounded-xl border border-emerald-800/70">
+            <div class="flex justify-between text-xs font-mono mb-1">
+              <span class="text-rose-400">🐒 Close (10 cm)</span>
+              <span id="slider-dist-label" class="text-cyan-300 font-bold">Distance: ${dist} cm</span>
+              <span class="text-emerald-300">Far (200 cm)</span>
+            </div>
+            <input type="range" min="10" max="200" value="${dist}" oninput="updateMonkeyDistance(this.value, ${isRunning})"
+              class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
+        `;
+      }
+
+      // LEVEL 6: Rover Wheels & L298N
+      else if (levelId === 6) {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center">
+            <div class="relative w-44 h-28 rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-900 border-2 border-emerald-400 flex flex-col items-center justify-center shadow-xl">
+              <span class="text-2xl">🚜</span>
+              <span class="text-[11px] font-mono font-bold text-emerald-200 mt-1">3D-PRINTED CHASSIS</span>
+              <!-- 4 Rover Wheels -->
+              <div class="absolute -left-3 top-2 w-3 h-7 rounded bg-slate-950 border border-emerald-400 ${isRunning ? "wheel-spinning" : ""}"></div>
+              <div class="absolute -left-3 bottom-2 w-3 h-7 rounded bg-slate-950 border border-emerald-400 ${isRunning ? "wheel-spinning" : ""}"></div>
+              <div class="absolute -right-3 top-2 w-3 h-7 rounded bg-slate-950 border border-emerald-400 ${isRunning ? "wheel-spinning" : ""}"></div>
+              <div class="absolute -right-3 bottom-2 w-3 h-7 rounded bg-slate-950 border border-emerald-400 ${isRunning ? "wheel-spinning" : ""}"></div>
+            </div>
+            <div class="mt-4 text-xs font-mono ${isRunning ? "text-emerald-300 font-bold" : "text-slate-400"}">
+              ${isRunning ? "⚙️ L298N FORWARD • PWM Speed: 200/255" : "Motors Idle — Run code to drive rover"}
+            </div>
+          </div>
+        `;
+      }
+
+      // LEVEL 7: ESP32 Wi-Fi Telemetry
+      else if (levelId === 7) {
+        stage.innerHTML = `
+          <div class="flex items-center justify-around w-full">
+            <div class="flex flex-col items-center">
+              <div class="w-16 h-20 rounded-xl bg-slate-900 border-2 border-cyan-400 flex flex-col items-center justify-center">
+                <span class="text-2xl">📟</span>
+                <span class="text-[10px] font-mono text-cyan-300 font-bold mt-1">ESP32</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-center">
+              <span class="text-xl ${isRunning ? "animate-ping" : "opacity-30"}">📶</span>
+              <span class="text-[10px] font-mono text-emerald-300 mt-1">${isRunning ? "CONNECTED" : "OFFLINE"}</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-16 h-24 rounded-2xl bg-emerald-950 border-2 border-emerald-400 p-1.5 flex flex-col justify-between">
+                <div class="text-[9px] font-mono text-emerald-300 font-bold text-center">FARM APP</div>
+                <div class="text-[9px] font-mono text-amber-300 text-center">${isRunning ? "Soil: OK\nPump: Ready" : "No Signal"}</div>
+                <div class="w-4 h-1 mx-auto rounded bg-emerald-500/50"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        if (isRunning) {
+          logSerial("WiFi Connected! IP: 192.168.4.1 -> Streaming to Farmer App");
+        }
+      }
+
+      // LEVEL 8: BOSS LEVEL MASTER DASHBOARD
+      else if (levelId === 8) {
+        const m = state.simInputs.soilMoisture;
+        const d = state.simInputs.monkeyDistance;
+        const pumpOn = isRunning && m < 400;
+        const alarmOn = isRunning && d < 50;
+        const driving = isRunning && !alarmOn;
+
+        stage.innerHTML = `
+          <div class="w-full grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl border ${pumpOn ? "bg-cyan-500/20 border-cyan-400" : "bg-black/40 border-emerald-900"}">
+              <div class="text-xl">${pumpOn ? "💦" : "🌱"}</div>
+              <div class="text-[10px] font-mono text-emerald-300 mt-1">SOIL: ${m}</div>
+              <div class="text-[10px] font-bold ${pumpOn ? "text-cyan-300" : "text-slate-400"}">${pumpOn ? "PUMP ON" : "PUMP OFF"}</div>
+            </div>
+            <div class="p-2.5 rounded-xl border ${alarmOn ? "bg-rose-500/20 border-rose-400" : "bg-black/40 border-emerald-900"}">
+              <div class="text-xl">${alarmOn ? "🔊" : "🛡️"}</div>
+              <div class="text-[10px] font-mono text-emerald-300 mt-1">SONAR: ${d}cm</div>
+              <div class="text-[10px] font-bold ${alarmOn ? "text-rose-300" : "text-emerald-400"}">${alarmOn ? "ALARM!" : "CLEAR"}</div>
+            </div>
+            <div class="p-2.5 rounded-xl border ${driving ? "bg-emerald-500/20 border-emerald-400" : "bg-black/40 border-emerald-900"}">
+              <div class="text-xl">🚜</div>
+              <div class="text-[10px] font-mono text-emerald-300 mt-1">ROVER</div>
+              <div class="text-[10px] font-bold ${driving ? "text-emerald-300" : "text-amber-300"}">${driving ? "PATROLLING" : "HOLD"}</div>
+            </div>
+          </div>
+          <div class="mt-3 text-[11px] font-mono text-amber-300">
+            ${isRunning ? "👑 MASTER AUTONOMOUS SYSTEM ONLINE!" : "Complete TODO A, B, C and click Verify & Run!"}
+          </div>
+        `;
+
+        controls.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 bg-black/40 p-2.5 rounded-xl border border-emerald-800/70">
+            <div>
+              <div class="text-[11px] font-mono text-emerald-300 mb-1">Soil Moisture: <span id="boss-soil-lbl">${m}</span></div>
+              <input type="range" min="0" max="1023" value="${m}" oninput="updateBossInputs(this.value, null, ${isRunning})" class="w-full accent-emerald-400" />
+            </div>
+            <div>
+              <div class="text-[11px] font-mono text-cyan-300 mb-1">Monkey Dist: <span id="boss-dist-lbl">${d}cm</span></div>
+              <input type="range" min="10" max="200" value="${d}" oninput="updateBossInputs(null, this.value, ${isRunning})" class="w-full accent-cyan-400" />
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Interactive Hardware Callback Helpers
+    function setGateState(pressed, isRunning, hasBonus) {
+      const led = document.getElementById("sim-gate-led");
+      const readout = document.getElementById("gate-readout");
+      if (!led || !readout) return;
+      readout.textContent = pressed ? "Pin D2 State: LOW (Button Pressed!)" : "Pin D2 State: HIGH (Gate Closed)";
+      if (isRunning && pressed) {
+        led.className = "w-16 h-16 rounded-full border-4 led-bulb led-on-red flex items-center justify-center text-xs font-mono font-bold text-white";
+        if (hasBonus) logSerial("GATE ALERT!");
+      } else {
+        led.className = "w-16 h-16 rounded-full border-4 led-bulb led-off flex items-center justify-center text-xs font-mono font-bold text-white";
+      }
+    }
+
+    function updateSoilMoisture(val, levelId, isRunning, hasBonus) {
+      const m = parseInt(val, 10);
+      state.simInputs.soilMoisture = m;
+      const lbl = document.getElementById("slider-moisture-label");
+      const bar = document.getElementById("soil-water-bar");
+      const txt = document.getElementById("soil-val-text");
+      if (lbl) lbl.textContent = `Moisture: ${m}`;
+      if (bar) bar.style.height = `${Math.round((m / 1023) * 100)}%`;
+      if (txt) txt.textContent = m;
+
+      if (isRunning && levelId === 4) {
+        const pump = document.getElementById("pump-visual");
+        const pumpOn = m < 400;
+        if (pump) {
+          pump.className = `w-20 h-20 rounded-2xl border-2 ${pumpOn ? "bg-cyan-500/25 border-cyan-400 text-cyan-300 water-active" : "bg-slate-900 border-slate-700 text-slate-500"} flex flex-col items-center justify-center transition`;
+          pump.innerHTML = `<span class="text-2xl">${pumpOn ? "💦" : "🚰"}</span><span class="text-[10px] font-mono font-bold mt-1">${pumpOn ? "PUMP ON" : "PUMP OFF"}</span>`;
+        }
+      }
+      if (isRunning) {
+        logSerial(`Moisture = ${m}`);
+      }
+    }
+
+    function updateMonkeyDistance(val, isRunning) {
+      const d = parseInt(val, 10);
+      state.simInputs.monkeyDistance = d;
+      const lbl = document.getElementById("slider-dist-label");
+      const readout = document.getElementById("monkey-dist-readout");
+      const pill = document.getElementById("buzzer-status-pill");
+      const monkey = document.getElementById("monkey-icon");
+      const alert = isRunning && d < 50;
+
+      if (lbl) lbl.textContent = `Distance: ${d} cm`;
+      if (readout) {
+        readout.textContent = `${d} cm`;
+        readout.className = `text-xs font-mono font-black ${alert ? "text-rose-400" : "text-emerald-300"}`;
+      }
+      if (monkey) monkey.className = `text-4xl transition-transform ${alert ? "scale-125 animate-bounce" : ""}`;
+      if (pill) {
+        pill.className = `mt-4 px-3 py-1 rounded-full text-xs font-mono font-bold ${alert ? "bg-rose-500/25 text-rose-300 border border-rose-500" : "bg-emerald-950 text-emerald-400 border border-emerald-800"}`;
+        pill.textContent = alert ? "🔊 ALARM BLASTING (2000Hz)!" : "🔇 Perimeter Clear";
+      }
+    }
+
+    function updateBossInputs(newSoil, newDist, isRunning) {
+      if (newSoil !== null) state.simInputs.soilMoisture = parseInt(newSoil, 10);
+      if (newDist !== null) state.simInputs.monkeyDistance = parseInt(newDist, 10);
+      renderHardwareStage(8, isRunning, {});
+      if (isRunning) {
+        logSerial(`Soil: ${state.simInputs.soilMoisture} | Dist: ${state.simInputs.monkeyDistance}cm`);
+      }
+    }
+
+    // =========================================================================
+    // 8. MODALS, BADGES, EXPORT/IMPORT JSON & CONFETTI
+    // =========================================================================
+    function openModal(id) {
+      if (id === "badges-modal") renderBadgesGrid();
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function renderBadgesGrid() {
+      const grid = document.getElementById("badges-grid");
+      grid.innerHTML = LEVELS.map(lvl => {
+        const unlocked = state.completedLevels.includes(lvl.id);
+        return `
+          <div class="p-4 rounded-2xl border ${unlocked ? "bg-emerald-950/60 border-amber-400/60" : "bg-black/40 border-slate-800 opacity-50"} flex flex-col items-center text-center">
+            <div class="text-3xl mb-2">${unlocked ? lvl.badge.split(" ")[0] : "🔒"}</div>
+            <div class="text-xs font-black ${unlocked ? "text-amber-300" : "text-slate-400"}">${lvl.badge}</div>
+            <div class="text-[11px] text-emerald-100/75 mt-1">${lvl.badgeDesc}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportProgressJSON() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "viraj_arduino_quest_save.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Save file exported!", "📤");
+    }
+
+    function importProgressJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (typeof imported.xp === "number" && Array.isArray(imported.completedLevels)) {
+            state = { ...state, ...imported };
+            saveState();
+            renderHUD();
+            renderLevelMap();
+            loadLevel(state.currentLevel);
+            closeModal("save-modal");
+            showToast("Progress imported successfully!", "📥");
+          } else {
+            showToast("Invalid save file format.", "⚠️");
+          }
+        } catch (err) {
+          showToast("Error reading JSON file.", "❌");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAllProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        currentLevel: 0,
+        unlockedLevel: 0,
+        completedLevels: [],
+        bonusLevels: [],
+        xp: 0,
+        savedCode: {},
+        revealedHints: {},
+        simInputs: { gatePressed: false, soilMoisture: 650, monkeyDistance: 120 }
+      };
+      saveState();
+      renderHUD();
+      renderLevelMap();
+      loadLevel(0);
+      closeModal("save-modal");
+      showToast("Progress reset to Level 0!", "🔄");
+    }
+
+    function showToast(msg, icon = "✅") {
+      const banner = document.getElementById("toast-banner");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      banner.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add("hidden"), 2800);
+    }
+
+    // Lightweight Confetti Celebration
+    function triggerConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#10b981", "#fbbf24", "#06b6d4", "#34d399", "#f59e0b"];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 4 + Math.random() * 6,
+        dx: (Math.random() - 0.5) * 5,
+        dy: 3 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.tilt += 0.1;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        });
+        frames++;
+        if (frames < 110) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    window.onload = initApp;
+  </script>
 </body>
 </html>
