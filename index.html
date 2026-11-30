@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduino Quest: Farmer Viraj's Robot Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#d6f1ff;--grass:#4fb83d;--grass2:#2f8a2a;--soil:#6b4226;--sun:#ffc83d;--ink:#1f2a1c;--card:#fffdf4;--bad:#d9482b}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky) 0,#f3fbff 55%,#b9e59a 55%,var(--grass) 100%) fixed;min-height:100vh}
+header{padding:18px 20px 8px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:clamp(24px,4vw,38px);animation:drop .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{transform:translateY(-40px) rotate(-3deg);opacity:0}}
+.sun{position:fixed;top:14px;right:18px;font-size:46px;animation:spin 30s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pill{background:var(--card);border:3px solid var(--soil);border-radius:999px;padding:4px 14px;font-weight:700}
+.bar{flex:1;min-width:180px;height:22px;background:var(--card);border:3px solid var(--soil);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--sun),var(--sun) 10px,#ffb300 10px,#ffb300 20px);transition:width 1s cubic-bezier(.2,1.2,.4,1)}
+main{max-width:1100px;margin:auto;padding:10px 20px 40px;display:grid;grid-template-columns:260px 1fr;gap:20px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.map{display:flex;flex-direction:column;gap:8px}
+.lv{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;font-weight:700;background:var(--card);border:3px solid var(--soil);border-radius:14px;padding:8px 12px;cursor:pointer;transition:transform .15s}
+.lv:hover:not(:disabled){transform:translateX(6px)}
+.lv:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.8)}
+.lv.on{background:var(--sun)}
+.lv .ic{font-size:26px}
+.lv small{display:block;font-weight:500}
+.panel{background:var(--card);border:4px solid var(--soil);border-radius:20px;padding:20px;box-shadow:0 8px 0 var(--soil)}
+.panel h2{margin:0 0 6px;font-size:28px}
+.mission{background:#fff3c4;border-left:6px solid var(--sun);padding:10px 14px;border-radius:8px;margin:12px 0}
+textarea{width:100%;min-height:250px;font:15px/1.5 ui-monospace,Consolas,monospace;background:#1d2b1a;color:#eaffd9;border:3px solid var(--soil);border-radius:12px;padding:12px;resize:vertical;tab-size:2}
+textarea:focus-visible,button:focus-visible{outline:4px solid #1a73e8;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.btn{font:inherit;font-weight:700;border:3px solid var(--soil);border-radius:12px;padding:8px 16px;cursor:pointer;background:var(--card);transition:transform .1s}
+.btn:active{transform:scale(.94)}
+.go{background:var(--grass);color:#fff;text-shadow:0 1px 0 var(--grass2)}
+.res{list-style:none;padding:0;margin:0}
+.res li{padding:6px 10px;border-radius:8px;margin:4px 0;animation:pop .35s both}
+.res .ok{background:#d9f7c8}.res .no{background:#ffd9d0}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.hint{background:#e3f2ff;border-radius:10px;padding:8px 12px;margin:6px 0}
+.badges{display:flex;gap:6px;font-size:26px}
+.badges span{animation:pop .5s both}
+.fall{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall 2.4s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 22px;border-radius:16px;font-weight:700;z-index:10;animation:pop .5s both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sun" aria-hidden="true">☀️</div>
+<header>
+  <h1>🌾 Arduino Quest: Farmer Viraj's Robot Adventure</h1>
+  <div class="stats">
+    <span class="pill" id="lvl">Level 0</span>
+    <span class="pill" id="xp">0 XP</span>
+    <div class="bar" role="progressbar" aria-label="Quest progress"><i id="fill"></i></div>
+    <div class="badges" id="badges" aria-label="Badges"></div>
+  </div>
+</header>
+<main>
+  <nav class="map" id="map" aria-label="Levels"></nav>
+  <section class="panel" id="panel"></section>
+</main>
+<script>
+const cl=c=>c.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,'').replace(/\s+/g,'');
+const t=r=>c=>r.test(cl(c));
+const n=(r,k)=>c=>(cl(c).match(r)||[]).length>=k;
+const L=[
+{i:'🌱',t:'Training Field',b:'🥉',bn:'Seed Planter',xp:50,
+ story:'Every Arduino program has two parts. One runs once, the other runs forever.',
+ mission:'Fill in the 3 blanks so the LED on pin 13 blinks. Remember: capital letters matter!',
+ code:'void ______() {\n  pinMode(13, OUTPUT);\n}\n\nvoid ______() {\n  digitalWrite(13, ____);\n  delay(1000);\n  digitalWrite(13, LOW);\n  delay(1000);\n}',
+ tests:[['Has setup()',t(/voidsetup\(\)\{/)],['Has loop()',t(/voidloop\(\)\{/)],['LED turns ON with HIGH (capitals!)',t(/digitalWrite\(13,HIGH\)/)],['No blanks left',c=>!/__/.test(c)]],
+ hints:['One part runs ONCE: setup. The other repeats: loop.','The line under it uses LOW to turn the LED off.','The opposite of LOW is HIGH, in capital letters.']},
+{i:'💡',t:'Scarecrow Light',b:'🥈',bn:'Sprout Keeper',xp:80,
+ story:'Monkeys are stealing crops at night! Your farm needs a warning light with a special pattern.',
+ mission:'On pin 13, blink quickly twice (ON 200 ms, OFF 200 ms each), then stay OFF for 2000 ms. Repeat forever.',
+ code:'void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  // quick blink #1\n\n  // quick blink #2\n\n  // long pause\n}',
+ tests:[['pin 13 is an OUTPUT',t(/pinMode\(13,OUTPUT\)/)],['Turns LED ON at least twice',n(/digitalWrite\(13,HIGH\)/g,2)],['Uses delay(200) four times',n(/delay\(200\)/g,4)],['Has a 2000 ms pause',t(/delay\(2000\)/)]],
+ hints:['One quick blink = HIGH, delay(200), LOW, delay(200).','Copy that blink twice inside loop().','After both blinks add delay(2000) with the LED OFF.']},
+{i:'🔘',t:'The Farm Gate',b:'🥈',bn:'Gate Keeper',xp:100,
+ story:'A button on the gate should switch on a light. Your code must make a decision.',
+ mission:'Button on pin 2 (use INPUT_PULLUP, so pressed = LOW). When pressed, LED on pin 13 is ON. Otherwise it is OFF. Use if and else.',
+ code:'void setup() {\n  // set up pin 2 and pin 13\n}\n\nvoid loop() {\n  // read the button, then decide\n}',
+ tests:[['Button pin uses INPUT_PULLUP',t(/pinMode\(2,INPUT_PULLUP\)/)],['Reads the button with digitalRead(2)',t(/digitalRead\(2\)/)],['Uses if',t(/if\(/)],['Uses else',t(/else/)],['Controls LED on pin 13',t(/digitalWrite\(13,/)]],
+ hints:['pinMode(2, INPUT_PULLUP); and pinMode(13, OUTPUT); go in setup.','if (digitalRead(2) == LOW) means the button is pressed.','Inside if turn the LED HIGH. Inside else turn it LOW.']},
+{i:'💧',t:'The Thirsty Soil',b:'🥇',bn:'Soil Detective',xp:120,
+ story:'Your soil moisture sensor talks in numbers from 0 to 1023. Time to listen to it.',
+ mission:'Sensor is on A0. Read it into a variable, and print the value to the Serial Monitor every second.',
+ code:'void setup() {\n  // start Serial at 9600\n}\n\nvoid loop() {\n  // read A0 into a variable and print it\n}',
+ tests:[['Starts Serial at 9600',t(/Serial\.begin\(9600\)/)],['Reads A0 into a variable',t(/=analogRead\(A0\)/)],['Prints with Serial.println',t(/Serial\.println\(/)],['Waits with delay(1000)',t(/delay\(1000\)/)]],
+ hints:['Serial.begin(9600); goes in setup.','int moisture = analogRead(A0);','Serial.println(moisture); then delay(1000);']},
+{i:'🚰',t:'The Auto Sprinkler',b:'🥇',bn:'Water Wizard',xp:150,
+ story:'Dry soil needs water. Now the sensor controls a pump through a relay on pin 7.',
+ mission:'If moisture is above 600 (dry), turn the pump ON. Otherwise turn it OFF.',
+ code:'void setup() {\n  Serial.begin(9600);\n  // pump pin\n}\n\nvoid loop() {\n  // read, decide, switch the pump\n}',
+ tests:[['Pin 7 is an OUTPUT',t(/pinMode\(7,OUTPUT\)/)],['Reads the sensor',t(/analogRead\(A0\)/)],['Compares with a number',t(/if\(\w+[<>]=?\d+\)/)],['Pump ON and OFF',c=>/digitalWrite\(7,HIGH\)/.test(cl(c))&&/digitalWrite\(7,LOW\)/.test(cl(c))]],
+ hints:['pinMode(7, OUTPUT); in setup.','if (moisture > 600) { ... } else { ... }','HIGH inside the if, LOW inside the else, both on pin 7.']},
+{i:'🐒',t:'The Monkey Alarm',b:'🏅',bn:'Field Guardian',xp:180,
+ story:'An ultrasonic sensor measures distance with sound. Catch the monkey before it grabs the crops!',
+ mission:'Send a pulse from TRIG, measure with pulseIn on ECHO, convert to centimeters (duration * 0.034 / 2). If distance < 30, sound the buzzer.',
+ code:'const int TRIG = 9;\nconst int ECHO = 10;\nconst int BUZZER = 8;\n\nvoid setup() {\n  // pinMode for all three\n}\n\nvoid loop() {\n  // pulse, measure, calculate, decide\n}',
+ tests:[['Uses pulseIn(',t(/pulseIn\(/)],['Converts to distance (0.034)',t(/0\.034/)],['Has a distance variable and an if',t(/if\(distance[<>]/)],['Sounds the buzzer',t(/tone\(|digitalWrite\(BUZZER,HIGH\)/)]],
+ hints:['digitalWrite(TRIG, LOW); delayMicroseconds(2); then HIGH for 10 microseconds, then LOW.','long duration = pulseIn(ECHO, HIGH);','float distance = duration * 0.034 / 2; then if (distance < 30) { ... }']},
+{i:'⚙️',t:'The Robot Wheels',b:'🏅',bn:'Wheel Master',xp:220,
+ story:'Motors need more power than a pin can give, so a motor driver (like L298N) helps.',
+ mission:'Write functions forward(), stopMotors() and use analogWrite for speed. Go forward 2 seconds, stop 1 second, repeat.',
+ code:'const int IN1 = 5;\nconst int IN2 = 6;\n\nvoid setup() {\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n}\n\n// write forward() and stopMotors() here\n\nvoid loop() {\n  // forward 2s, stop 1s\n}',
+ tests:[['Has forward()',t(/voidforward\(\)/)],['Has stopMotors()',t(/voidstopMotors\(\)/)],['Uses analogWrite for speed',t(/analogWrite\(/)],['Calls both inside loop',c=>/voidloop\(\)\{[\s\S]*forward\(\);[\s\S]*stopMotors\(\);/.test(cl(c))]],
+ hints:['void forward() { analogWrite(IN1, 200); digitalWrite(IN2, LOW); }','void stopMotors() { digitalWrite(IN1, LOW); digitalWrite(IN2, LOW); }','In loop: forward(); delay(2000); stopMotors(); delay(1000);']},
+{i:'📶',t:'The Phone Link',b:'🏆',bn:'Wi-Fi Farmer',xp:260,
+ story:'The ESP32 has Wi-Fi built in. Connect it so your farm can talk to your phone.',
+ mission:'Include the WiFi library, connect to a network, wait until connected, then print the IP address.',
+ code:'// ESP32 code\n\nconst char* ssid = "YourWiFi";\nconst char* pass = "YourPassword";\n\nvoid setup() {\n  Serial.begin(115200);\n  // connect here\n}\n\nvoid loop() {\n}',
+ tests:[['Includes WiFi.h',t(/#include<WiFi\.h>/)],['Calls WiFi.begin(',t(/WiFi\.begin\(/)],['Waits with WiFi.status()',t(/WiFi\.status\(\)/)],['Prints WiFi.localIP()',t(/WiFi\.localIP\(\)/)]],
+ hints:['The very first line should be #include <WiFi.h>','WiFi.begin(ssid, pass);','while (WiFi.status() != WL_CONNECTED) { delay(500); } then Serial.println(WiFi.localIP());']},
+{i:'👑',t:'BOSS: Your Farm Robot',b:'👑',bn:'Master Farmer',xp:400,
+ story:'Time to combine everything into your own farming robot. Make it your own!',
+ mission:'Write a program that reads a sensor, makes a decision with if/else, controls an output, prints to Serial, and uses at least 2 of your own functions.',
+ code:'// My farming robot\n// Idea:\n\nvoid setup() {\n}\n\nvoid loop() {\n}',
+ tests:[['Reads a sensor (analogRead)',t(/analogRead\(/)],['Makes a decision (if)',t(/if\(/)],['Controls an output (digitalWrite)',t(/digitalWrite\(/)],['Prints to Serial',t(/Serial\.print/)],['Has 2 or more own functions',c=>((cl(c).match(/void(?!setup|loop)\w+\(\)\{/g))||[]).length>=2]],
+ hints:['Pick one real farm problem and write it as a comment at the top.','Break the job into functions like checkSoil() and waterPlants().','Call your functions from loop() and print what is happening.']}
+];
+let S;try{S=JSON.parse(localStorage.getItem('aq'))}catch(e){}
+S=S||{};S.done=S.done||{};S.code=S.code||{};S.hints=S.hints||{};
+const save=()=>{try{localStorage.setItem('aq',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+let cur=0;while(cur<L.length-1&&S.done[cur])cur++;
+const open=i=>i==0||S.done[i-1];
+function top(){
+  const d=L.filter((_,i)=>S.done[i]);
+  $('lvl').textContent='Level '+d.length;
+  $('xp').textContent=d.reduce((a,l)=>a+l.xp,0)+' XP';
+  $('fill').style.width=(d.length/L.length*100)+'%';
+  $('badges').innerHTML=d.map(l=>'<span title="'+l.bn+'">'+l.b+'</span>').join('');
+}
+function map(){
+  $('map').innerHTML='';
+  L.forEach((l,i)=>{
+    const b=document.createElement('button');
+    b.className='lv'+(i==cur?' on':'');
+    b.disabled=!open(i);
+    b.innerHTML='<span class="ic">'+(open(i)?(S.done[i]?'✅':l.i):'🔒')+'</span><span>Level '+i+'<small>'+l.t+'</small></span>';
+    b.onclick=()=>{cur=i;draw()};
+    $('map').appendChild(b);
+  });
+}
+function draw(){
+  const l=L[cur],used=S.hints[cur]||0;
+  top();map();
+  $('panel').innerHTML='<h2>'+l.i+' Level '+cur+': '+l.t+'</h2><p>'+l.story+'</p><div class="mission"><b>🎯 Your mission:</b> '+l.mission+'</div>'
+  +'<textarea id="ed" spellcheck="false" aria-label="Your code"></textarea>'
+  +'<div class="row"><button class="btn go" id="chk">✅ Check my code</button><button class="btn" id="hnt">💡 Hint ('+(3-used)+' left)</button><button class="btn" id="rst">↺ Start over</button></div>'
+  +'<div id="hints"></div><ul class="res" id="res"></ul><div id="nxt"></div>';
+  const ed=$('ed');ed.value=S.code[cur]!=null?S.code[cur]:l.code;
+  ed.oninput=()=>{S.code[cur]=ed.value;save()};
+  ed.onkeydown=e=>{if(e.key=='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('  ',s,ed.selectionEnd,'end')}};
+  $('hnt').onclick=hint;$('chk').onclick=check;
+  $('rst').onclick=()=>{if(confirm('Reset this level\'s code?')){delete S.code[cur];save();draw()}};
+  showHints();if(S.done[cur])next();
+}
+function showHints(){$('hints').innerHTML=L[cur].hints.slice(0,S.hints[cur]||0).map((h,i)=>'<div class="hint">💡 Hint '+(i+1)+': '+h+'</div>').join('')}
+function hint(){const u=S.hints[cur]||0;if(u>=3){return}S.hints[cur]=u+1;save();$('hnt').textContent='💡 Hint ('+(2-u)+' left)';showHints()}
+function check(){
+  const l=L[cur],c=$('ed').value;let all=true;
+  $('res').innerHTML=l.tests.map(([m,f])=>{const ok=f(c);all=all&&ok;return '<li class="'+(ok?'ok':'no')+'">'+(ok?'✅ ':'❌ ')+m+'</li>'}).join('');
+  if(all){const first=!S.done[cur];S.done[cur]=true;save();top();map();next();if(first){boom();toast(l.b+' Badge unlocked: '+l.bn+' (+'+l.xp+' XP)')}}
+}
+function next(){
+  const l=L[cur];
+  $('nxt').innerHTML=cur<L.length-1?'<div class="row"><button class="btn go" id="nl">🔓 Go to Level '+(cur+1)+'</button></div>':'<h3>🏆 You finished the whole quest, Master Farmer!</h3>';
+  if($('nl'))$('nl').onclick=()=>{cur++;draw();scrollTo({top:0,behavior:'smooth'})};
+}
+function boom(){const e=['🌱','🌾','⭐','🍅','🌻','🥕'];for(let i=0;i<36;i++){const s=document.createElement('span');s.className='fall';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3300)}}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+draw();
+</script>
+</body>
+</html>
